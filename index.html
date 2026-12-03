@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lucky Gift</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #07080a;
+      --bg-mid: #121418;
+      --bg-bot: #1d2127;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-2: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f6f8fb;
+      --muted: #9aa2b1;
+      --white: #ffffff;
+      --dark: #0a0c0f;
+      --ok: #6ee7b7;
+      --err: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-weight: 600;
+      color: var(--text);
+      background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      padding: 12px 14px 86px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .live-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .live-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .live-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 12px;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--white);
+      color: var(--dark);
+      border-color: var(--white);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 9px;
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .case-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .case-card:active {
+      transform: scale(0.98);
+    }
+
+    .case-card.selected {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+    }
+
+    .case-thumb {
+      width: 100%;
+      height: 86px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      background: linear-gradient(145deg, #2b303a 0%, #111317 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .case-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .case-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.11);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .open-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .open-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .open-case-name {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .open-case-cat {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .reel-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid var(--border);
+      padding: 12px 8px;
+      margin-bottom: 12px;
+    }
+
+    .reel-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.75);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .reel-track {
+      display: flex;
+      gap: 8px;
+      transform: translateX(0px);
+      transition: none;
+    }
+
+    .reel-item {
+      flex: 0 0 88px;
+      height: 82px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .reel-item.win {
+      border-color: var(--ok);
+      background: rgba(110, 231, 183, 0.14);
+    }
+
+    .reel-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .reel-label {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .mult-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mult-btn {
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mult-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--white);
+      color: var(--dark);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 18px;
+      color: var(--ok);
+    }
+
+    .msg.err {
+      color: var(--err);
+    }
+
+    .drops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .drop-card {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .drop-emoji {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .drop-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .drop-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .card {
+      padding: 15px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(10, 12, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">LUCKY GIFT</div>
+      <div class="balance-pill">⭐ <span id="balance">—</span></div>
+    </div>
+
+    <div class="live-strip" id="live-strip">
+      <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+      <div class="live-badge">🌑 Нічний рейс · +100 ⭐</div>
+      <div class="live-badge">⚙️ Хромовий сейф · +500 ⭐</div>
+      <div class="live-badge">💎 Темний джекпот · +3750 ⭐</div>
+    </div>
+
+    <section id="tab-cases" class="tab-panel active">
+      <div class="filters" id="filters">
+        <button class="chip active" data-cat="all" onclick="setCategory('all', this)">Всі</button>
+        <button class="chip" data-cat="shadow" onclick="setCategory('shadow', this)">Тіньові</button>
+        <button class="chip" data-cat="vault" onclick="setCategory('vault', this)">Сейфи</button>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">Кейси</div>
+        <div class="sec-sub" id="cases-count">4 кейси</div>
+      </div>
+
+      <div class="cases-grid" id="cases-grid"></div>
+
+      <div class="open-box" id="open-box">
+        <div class="open-top">
+          <div>
+            <div class="open-case-name" id="active-title">🌑 Нічний рейс</div>
+            <div class="open-case-cat" id="active-sub">Категорія: Тіньові</div>
+          </div>
+          <div class="price-pill">⭐ <span id="active-total-cost">25</span></div>
+        </div>
+
+        <div class="reel-wrap">
+          <div class="reel-pointer"></div>
+          <div class="reel-track" id="reel-track"></div>
+        </div>
+
+        <div class="mult-row">
+          <button class="mult-btn active" data-m="1" onclick="setMultiplier(1, this)">x1</button>
+          <button class="mult-btn" data-m="3" onclick="setMultiplier(3, this)">x3</button>
+          <button class="mult-btn" data-m="5" onclick="setMultiplier(5, this)">x5</button>
+        </div>
+
+        <button class="primary-btn" id="open-btn" onclick="openCase()">Відкрити за 25 ⭐</button>
+        <div class="msg" id="open-msg"></div>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">Що може випасти</div>
+        <div class="sec-sub">Множники кейсу</div>
+      </div>
+
+      <div class="drops-grid" id="drops-grid"></div>
+    </section>
+
+    <section id="tab-profile" class="tab-panel">
+      <div class="sec-head"><div class="sec-title">Профіль</div></div>
+      <div class="card">
+        <div class="row"><span class="muted">Гравець</span><span id="p-name">Гість</span></div>
+        <div class="row"><span class="muted">ID</span><span id="p-id">guest</span></div>
+        <div class="row"><span class="muted">Баланс</span><span>⭐ <span id="p-balance">0</span></span></div>
+        <div class="row"><span class="muted">Відкриттів</span><span id="p-spins">0</span></div>
+      </div>
+    </section>
+
+    <section id="tab-bonuses" class="tab-panel">
+      <div class="sec-head"><div class="sec-title">Бонуси</div></div>
+      <div class="card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:6px;">Бонус +250 ⭐</div>
+        <div class="muted" style="font-size:13px;margin-bottom:14px;">Отримай зірки для відкриття кейсів.</div>
+        <button class="primary-btn" id="bonus-btn" onclick="claimBonus()">Забрати +250 ⭐</button>
+        <div class="msg" id="bonus-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)">Кейси</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">Профіль</button>
+    <button class="nav-btn" data-tab="bonuses" onclick="switchTab('bonuses', this)">Бонуси</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const userId = tgUser?.id ? String(tgUser.id) : 'guest';
+    const displayName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Гравець'
+      : 'Гість';
+
+    const CASES = [
+      { id: 'night_run', name: 'Нічний рейс', cat: 'shadow', catLabel: 'Тіньові', icon: '🌑', cost: 25 },
+      { id: 'ash_signal', name: 'Попелястий сигнал', cat: 'shadow', catLabel: 'Тіньові', icon: '🛰️', cost: 50 },
+      { id: 'chrome_safe', name: 'Хромовий сейф', cat: 'vault', catLabel: 'Сейфи', icon: '⚙️', cost: 100 },
+      { id: 'dark_jackpot', name: 'Темний джекпот', cat: 'vault', catLabel: 'Сейфи', icon: '💎', cost: 250 }
+    ];
+
+    const DROPS = [
+      { emoji: '💨', name: 'Пусто (x0)', mult: 0 },
+      { emoji: '🪙', name: 'Монети (x1)', mult: 1 },
+      { emoji: '🥈', name: 'Срібло (x2)', mult: 2 },
+      { emoji: '🥇', name: 'Золото (x5)', mult: 5 },
+      { emoji: '👑', name: 'Джекпот (x15)', mult: 15 }
+    ];
+
+    let activeCat = 'all';
+    let selectedCaseId = CASES[0].id;
+    let multiplier = 1;
+    let isSpinning = false;
+
+    function getCase() {
+      return CASES.find(c => c.id === selectedCaseId) || CASES[0];
+    }
+
+    function totalCost() {
+      return getCase().cost * multiplier;
+    }
+
+    function setCategory(cat, el) {
+      if (isSpinning) return;
+      activeCat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderCases();
+    }
+
+    function setMultiplier(m, el) {
+      if (isSpinning) return;
+      multiplier = m;
+      document.querySelectorAll('.mult-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      updateOpenBox();
+      renderDrops();
+    }
+
+    function renderCases() {
+      const list = activeCat === 'all' ? CASES : CASES.filter(c => c.cat === activeCat);
+      document.getElementById('cases-count').textContent = `${list.length} кейс(и)`;
+      const grid = document.getElementById('cases-grid');
+      grid.innerHTML = '';
+
+      list.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'case-card' + (c.id === selectedCaseId ? ' selected' : '');
+        btn.innerHTML = `
+          <div class="case-thumb">${c.icon}</div>
+          <div class="case-title">${c.name}</div>
+          <div class="case-footer">
+            <span class="muted" style="font-size:12px;">${c.catLabel}</span>
+            <span class="price-pill">⭐ ${c.cost}</span>
+          </div>
+        `;
+        btn.onclick = () => {
+          if (isSpinning) return;
+          selectedCaseId = c.id;
+          renderCases();
+          updateOpenBox();
+          renderDrops();
+          buildReel(DROPS[1]);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderDrops() {
+      const unitBet = totalCost();
+      const grid = document.getElementById('drops-grid');
+      grid.innerHTML = DROPS.map(d => `
+        <div class="drop-card">
+          <div class="drop-emoji">${d.emoji}</div>
+          <div class="drop-name">${d.name}</div>
+          <div class="drop-val">⭐ ${unitBet * d.mult}</div>
+        </div>
+      `).join('');
+    }
+
+    function buildReel(highlightDrop) {
+      const track = document.getElementById('reel-track');
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+
+      const items = [];
+      for (let i = 0; i < 16; i++) {
+        const base = i === 11 && highlightDrop ? highlightDrop : DROPS[i % DROPS.length];
+        items.push({ ...base, isWin: i === 11 && !!highlightDrop });
+      }
+
+      track.innerHTML = items.map(it => `
+        <div class="reel-item ${it.isWin ? 'win' : ''}">
+          <div class="reel-emoji">${it.emoji}</div>
+          <div class="reel-label">${it.name.split(' ')[0]}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateOpenBox() {
+      const c = getCase();
+      const cost = totalCost();
+      document.getElementById('active-title').textContent = `${c.icon} ${c.name}`;
+      document.getElementById('active-sub').textContent = `Категорія: ${c.catLabel} · Крутінь: ${multiplier}`;
+      document.getElementById('active-total-cost').textContent = cost;
+      const btn = document.getElementById('open-btn');
+      btn.textContent = `Відкрити за ${cost} ⭐`;
+      btn.disabled = isSpinning;
+    }
+
+    function setOpenMsg(text, isErr = false) {
+      const el = document.getElementById('open-msg');
+      el.textContent = text;
+      el.className = 'msg' + (isErr ? ' err' : '');
+    }
+
+    function renderState(data) {
+      const bal = Number(data.balance ?? 0);
+      const spins = Number(data.spins ?? 0);
+      document.getElementById('balance').textContent = bal;
+      document.getElementById('p-name').textContent = displayName;
+      document.getElementById('p-id').textContent = userId;
+      document.getElementById('p-balance').textContent = bal;
+      document.getElementById('p-spins').textContent = spins;
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) renderState(data);
+      } catch (e) {
+        setOpenMsg('Не вдалося завантажити баланс', true);
+      }
+    }
+
+    async function openCase() {
+      if (isSpinning) return;
+      const c = getCase();
+      const bet = totalCost();
+      isSpinning = true;
+      setOpenMsg('');
+      updateOpenBox();
+
+      const matchedDrop = DROPS.find(d => d.name.includes('(x')) || DROPS[1];
+      buildReel(matchedDrop);
+
+      const track = document.getElementById('reel-track');
+      requestAnimationFrame(() => {
+        track.style.transition = 'transform 1.1s cubic-bezier(0.14, 0.85, 0.25, 1)';
+        track.style.transform = 'translateX(-820px)';
+      });
+
+      try {
+        const res = await fetch('/api/spin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, bet, caseId: c.id, multiplier })
+        });
+        const data = await res.json();
+
+        await new Promise(r => setTimeout(r, 1120));
+
+        if (!res.ok) {
+          setOpenMsg(data.error || 'Помилка відкриття', true);
+        } else {
+          renderState(data);
+          const prizeName = data.prize?.name || 'Приз';
+          setOpenMsg(`Випало: ${prizeName} · Виплата: +${data.payout} ⭐`);
+          const strip = document.getElementById('live-strip');
+          const badge = document.createElement('div');
+          badge.className = 'live-badge';
+          badge.innerHTML = `<span class="live-dot"></span>${c.icon} ${c.name} · +${data.payout} ⭐`;
+          strip.insertBefore(badge, strip.children[1] || null);
+        }
+      } catch (e) {
+        setOpenMsg('Помилка з’єднання із сервером', true);
+      } finally {
+        isSpinning = false;
+        updateOpenBox();
+      }
+    }
+
+    async function claimBonus() {
+      const btn = document.getElementById('bonus-btn');
+      const msg = document.getElementById('bonus-msg');
+      btn.disabled = true;
+      msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/bonus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          renderState(data);
+          msg.textContent = `Нараховано +${data.bonus} ⭐`;
+        } else {
+          msg.textContent = data.error || 'Помилка';
+        }
+      } catch (e) {
+        msg.textContent = 'Помилка з’єднання';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tab}`)?.classList.add('active');
+      el?.classList.add('active');
+    }
+
+    renderCases();
+    updateOpenBox();
+    renderDrops();
+    buildReel(DROPS[1]);
+    loadState();
+  </script>
+</body>
+</html>
