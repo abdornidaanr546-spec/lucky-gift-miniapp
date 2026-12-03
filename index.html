@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lucky Gift</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #090a0c;
+      --bg-mid: #14161a;
+      --bg-bot: #1f2329;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-active: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f5f7fa;
+      --muted: #9aa2b1;
+      --accent: #ffffff;
+      --accent-text: #0b0d10;
+      --ok: #5eead4;
+      --warn: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-weight: 600;
+      color: var(--text);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      padding: 16px 16px 88px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-active);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 14px 0 10px;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .case-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .case-card:active {
+      transform: scale(0.98);
+    }
+
+    .case-card.selected {
+      background: var(--surface-active);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .case-art {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, #2a2f38 0%, #14171c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .case-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .case-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .spinner-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .active-case-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .active-case-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .active-case-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .active-case-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reel {
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      min-height: 56px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .reel.spinning {
+      opacity: 0.75;
+    }
+
+    .spin-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .spin-btn:active {
+      transform: scale(0.99);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      color: var(--warn);
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(12, 14, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface-active);
+      border-color: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">LUCKY GIFT</div>
+      <div class="balance-pill">⭐ <span id="balance">—</span></div>
+    </div>
+
+    <!-- Вкладка: Кейси -->
+    <section id="tab-cases" class="tab-panel active">
+      <div class="section-title">Обери кейс</div>
+      <div class="cases-grid" id="cases-grid"></div>
+
+      <div class="spinner-box">
+        <div class="active-case-row">
+          <div class="active-case-info">
+            <div class="case-art" id="selected-icon">📦</div>
+            <div>
+              <div class="active-case-title" id="selected-name">Кейс «Старт»</div>
+              <div class="active-case-sub" id="selected-cost">Вартість: 25 ⭐</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reel" id="reel">Натисни «Крутити»</div>
+
+        <button class="spin-btn" id="spin-btn" onclick="spinSelectedCase()">
+          Крутити за 25 ⭐
+        </button>
+
+        <div class="status-msg" id="status-msg"></div>
+      </div>
+
+      <div class="section-title">Останні відкриття</div>
+      <div id="history-list"></div>
+    </section>
+
+    <!-- Вкладка: Профіль -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="section-title">Профіль</div>
+      <div class="card">
+        <div class="row"><span class="muted">Гравець</span><span id="p-name">Гість</span></div>
+        <div class="row"><span class="muted">ID</span><span id="p-id">guest</span></div>
+        <div class="row"><span class="muted">Баланс</span><span>⭐ <span id="p-balance">0</span></span></div>
+        <div class="row"><span class="muted">Відкрито кейсів</span><span id="p-spins">0</span></div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Бонуси -->
+    <section id="tab-bonuses" class="tab-panel">
+      <div class="section-title">Бонуси</div>
+      <div class="card">
+        <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Швидкий бонус +250 ⭐</div>
+        <div class="muted" style="font-size: 13px; margin-bottom: 14px;">
+          Поповни баланс зірками, щоб крутити обрані кейси.
+        </div>
+        <button class="spin-btn" id="bonus-btn" onclick="claimBonus()">Отримати +250 ⭐</button>
+        <div class="status-msg" id="bonus-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)">Кейси</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">Профіль</button>
+    <button class="nav-btn" data-tab="bonuses" onclick="switchTab('bonuses', this)">Бонуси</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const userId = tgUser?.id ? String(tgUser.id) : 'guest';
+    const displayName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Гравець'
+      : 'Гість';
+
+    const CASES = [
+      { id: 'start', name: 'Кейс «Старт»', icon: '📦', cost: 25 },
+      { id: 'silver', name: 'Кейс «Тінь»', icon: '🌑', cost: 50 },
+      { id: 'gold', name: 'Кейс «Графіт»', icon: '⚙️', cost: 100 },
+      { id: 'obsidian', name: 'Кейс «Обсидіан»', icon: '💎', cost: 250 }
+    ];
+
+    let selectedCaseId = CASES[0].id;
+    let isSpinning = false;
+    let currentState = { balance: 0, spins: 0, history: [] };
+
+    function getSelectedCase() {
+      return CASES.find(c => c.id === selectedCaseId) || CASES[0];
+    }
+
+    function renderCases() {
+      const grid = document.getElementById('cases-grid');
+      grid.innerHTML = '';
+      CASES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'case-card' + (c.id === selectedCaseId ? ' selected' : '');
+        btn.innerHTML = `
+          <div class="case-art">${c.icon}</div>
+          <div class="case-name">${c.name}</div>
+          <div class="case-price">${c.cost} ⭐</div>
+        `;
+        btn.onclick = () => {
+          if (isSpinning) return;
+          selectedCaseId = c.id;
+          renderCases();
+          updateSelectedCaseUI();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateSelectedCaseUI() {
+      const c = getSelectedCase();
+      document.getElementById('selected-icon').textContent = c.icon;
+      document.getElementById('selected-name').textContent = c.name;
+      document.getElementById('selected-cost').textContent = `Вартість: ${c.cost} ⭐`;
+      const spinBtn = document.getElementById('spin-btn');
+      spinBtn.textContent = `Крутити за ${c.cost} ⭐`;
+      spinBtn.disabled = isSpinning;
+    }
+
+    function renderState(data) {
+      currentState = {
+        balance: Number(data.balance ?? 0),
+        spins: Number(data.spins ?? 0),
+        history: Array.isArray(data.history) ? data.history : []
+      };
+
+      document.getElementById('balance').textContent = currentState.balance;
+      document.getElementById('p-name').textContent = displayName;
+      document.getElementById('p-id').textContent = userId;
+      document.getElementById('p-balance').textContent = currentState.balance;
+      document.getElementById('p-spins').textContent = currentState.spins;
+
+      const histEl = document.getElementById('history-list');
+      if (!currentState.history.length) {
+        histEl.innerHTML = '<div class="card muted" style="font-size:13px;">Поки що відкриттів немає</div>';
+      } else {
+        histEl.innerHTML = currentState.history
+          .slice(0, 8)
+          .map(item => `
+            <div class="history-item">
+              <div>
+                <div>${item.title}</div>
+                <div class="muted" style="font-size:11px;">${item.time || ''}</div>
+              </div>
+              <div>+${item.payout} ⭐</div>
+            </div>
+          `)
+          .join('');
+      }
+    }
+
+    function setStatus(text, isErr = false) {
+      const el = document.getElementById('status-msg');
+      el.textContent = text;
+      el.className = 'status-msg' + (isErr ? ' err' : '');
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) renderState(data);
+      } catch (e) {
+        setStatus('Не вдалося завантажити дані', true);
+      }
+    }
+
+    async function spinSelectedCase() {
+      if (isSpinning) return;
+      const c = getSelectedCase();
+      setStatus('');
+      isSpinning = true;
+      updateSelectedCaseUI();
+
+      const reel = document.getElementById('reel');
+      reel.classList.add('spinning');
+      const previewLabels = ['📦 Кейс...', '⭐ Зірки...', '💎 Джекпот...', '🎁 Подарунок...'];
+      let idx = 0;
+      const anim = setInterval(() => {
+        reel.textContent = `${c.icon} ${previewLabels[idx % previewLabels.length]}`;
+        idx += 1;
+      }, 110);
+
+      try {
+        const res = await fetch('/api/spin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, bet: c.cost, caseId: c.id })
+        });
+        const data = await res.json();
+
+        clearInterval(anim);
+        reel.classList.remove('spinning');
+
+        if (!res.ok) {
+          reel.textContent = 'Натисни «Крутити»';
+          setStatus(data.error || 'Помилка крутіння', true);
+        } else {
+          const prizeTitle = data.prize?.name || 'Результат';
+          reel.textContent = `${c.icon} ${prizeTitle} (+${data.payout} ⭐)`;
+          setStatus(`${c.name}: виплачено ${data.payout} ⭐`);
+          renderState(data);
+        }
+      } catch (e) {
+        clearInterval(anim);
+        reel.classList.remove('spinning');
+        reel.textContent = 'Натисни «Крутити»';
+        setStatus('Помилка з’єднання із сервером', true);
+      } finally {
+        isSpinning = false;
+        updateSelectedCaseUI();
+      }
+    }
+
+    async function claimBonus() {
+      const btn = document.getElementById('bonus-btn');
+      const msg = document.getElementById('bonus-msg');
+      btn.disabled = true;
+      msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/bonus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          renderState(data);
+          msg.textContent = `Нараховано +${data.bonus} ⭐`;
+        } else {
+          msg.textContent = data.error || 'Не вдалося отримати бонус';
+        }
+      } catch (e) {
+        msg.textContent = 'Помилка з’єднання';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`)?.classList.add('active');
+      btnEl?.classList.add('active');
+    }
+
+    renderCases();
+    updateSelectedCaseUI();
+    loadState();
+  </script>
+</body>
+</html>
