@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Lucky Gift NFT</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-black: #07040d;
+      --bg-purple: #2d0b4e;
+      --bg-pink: #6e1248;
+      --glass: rgba(18, 7, 30, 0.78);
+      --glass-strong: rgba(22, 8, 36, 0.9);
+      --text: #ffffff;
+      --muted: #f0c8e8;
+      --ok: #5efce8;
+      --err: #ff7aa8;
+      --rainbow: linear-gradient(90deg, #ff2a85, #ff7eb3, #a855f7, #00f5a0, #00d9f5, #ff2a85);
+      --rainbow-diag: linear-gradient(135deg, #ff2a85 0%, #c026d3 45%, #7e22ce 75%, #06b6d4 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes bgPulseShift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.06) translate3d(-2%, 2%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+
+    @keyframes floatNft {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, -6deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--rot, -6deg) + 5deg)); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 42, 133, 0.55), 0 0 34px rgba(168, 85, 247, 0.45); }
+      50% { box-shadow: 0 0 28px rgba(255, 92, 168, 0.8), 0 0 44px rgba(126, 34, 206, 0.65); }
+    }
+
+    html {
+      background: #07040d;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(160deg, #07040d 0%, #2a0944 38%, #631249 72%, #0a0512 100%);
+      padding: calc(76px + env(safe-area-inset-top)) 14px 92px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .rainbow-bg {
+      position: fixed;
+      inset: -15%;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 42, 133, 0.52) 0%, transparent 46%),
+        radial-gradient(circle at 84% 24%, rgba(147, 51, 234, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 76% 78%, rgba(236, 72, 153, 0.46) 0%, transparent 46%),
+        radial-gradient(circle at 20% 82%, rgba(88, 28, 135, 0.58) 0%, transparent 50%),
+        linear-gradient(165deg, #07040d 0%, #26083f 42%, #591042 74%, #07040d 100%);
+      animation: bgPulseShift 14s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .nft-ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .nft-floater {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 42, 133, 0.2), rgba(126, 34, 206, 0.22));
+      border: 1px solid rgba(255, 130, 195, 0.32);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      font-size: 27px;
+      box-shadow: 0 8px 24px rgba(7, 4, 13, 0.55), inset 0 0 12px rgba(255, 105, 180, 0.22);
+      opacity: 0.46;
+      animation: floatNft var(--dur, 6s) ease-in-out infinite;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rainbow-border {
+      position: relative;
+      background: var(--glass-strong);
+      border: 1.5px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .rainbow-border::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--rainbow);
+      background-size: 250% 250%;
+      animation: rainbowFlow 6s linear infinite;
+      opacity: 0.9;
+    }
+
+    .topbar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+      background: linear-gradient(180deg, rgba(7, 4, 13, 0.92) 0%, rgba(28, 8, 46, 0.62) 78%, rgba(7, 4, 13, 0) 100%);
+      backdrop-filter: blur(14px);
+      pointer-events: none;
+    }
+
+    .topbar {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(7, 4, 13, 0.65), 0 0 22px rgba(255, 42, 133, 0.35);
+      pointer-events: auto;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ff5ca8, #f0abfc, #00f5a0, #ff5ca8);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 5s linear infinite;
+      white-space: nowrap;
+    }
+
+    .nft-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2a85, #a855f7);
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 42, 133, 0.16);
+      border: 1px solid rgba(255, 120, 185, 0.42);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.28);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .balance-pill.delta-gain {
+      transform: scale(1.08);
+      box-shadow: 0 0 22px rgba(0, 245, 160, 0.75);
+    }
+
+    .balance-pill.delta-loss {
+      transform: scale(0.95);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.75);
+    }
+
+    .star-num-anim {
+      display: inline-block;
+      transition: color 0.3s ease;
+    }
+
+    .star-num-anim.gain { color: var(--ok); }
+    .star-num-anim.loss { color: var(--err); }
+
+    .avatar-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid #ff5ca8;
+      background: linear-gradient(135deg, #ff2a85, #7e22ce);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.55);
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .live-ticker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 2px 10px;
+      margin-bottom: 4px;
+    }
+
+    .live-ticker::-webkit-scrollbar {
+      display: none;
+    }
+
+    .live-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 42, 133, 0.25);
+      border: 1px solid rgba(255, 92, 168, 0.7);
+      color: #ffb3d6;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.4);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ff5ca8;
+      box-shadow: 0 0 8px #ff5ca8;
+    }
+
+    .live-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 14px;
+      background: rgba(24, 9, 40, 0.78);
+      border: 1px solid rgba(217, 70, 239, 0.35);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(7, 4, 13, 0.4);
+    }
+
+    .live-chip-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .live-chip-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .live-chip-stars {
+      color: #ffe600;
+      font-weight: 900;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin: 10px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-shadow: 0 2px 12px rgba(255, 42, 133, 0.5);
+    }
+
+    .sec-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 42, 133, 0.2);
+      border: 1px solid rgba(255, 120, 185, 0.42);
+      color: #ff9ed2;
+    }
+
+    .nft-showcase-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nft-mini-card {
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(255, 42, 133, 0.28), rgba(126, 34, 206, 0.34), rgba(14, 6, 26, 0.85));
+      border: 1px solid rgba(255, 130, 195, 0.35);
+      box-shadow: 0 6px 16px rgba(7, 4, 13, 0.45), inset 0 0 12px rgba(255, 92, 168, 0.16);
+    }
+
+    .nft-mini-art {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 4px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .nft-mini-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nft-mini-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nft-mini-price {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #ffe600;
+      margin-top: 2px;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .case-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(20, 7, 34, 0.9);
+      border: 1.5px solid rgba(255, 110, 180, 0.42);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(7, 4, 13, 0.65), 0 0 22px rgba(255, 42, 133, 0.25);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .case-tile:active {
+      transform: scale(0.96);
+    }
+
+    .case-nft-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2a85, #a855f7);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(7, 4, 13, 0.55);
+    }
+
+    .case-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 28% 25%, rgba(255, 42, 133, 0.45), transparent 56%),
+        radial-gradient(circle at 75% 78%, rgba(147, 51, 234, 0.48), transparent 58%),
+        linear-gradient(155deg, #2e0a4a 0%, #090512 100%);
+    }
+
+    .case-img img,
+    .detail-icon img,
+    .slot-emoji img,
+    .drop-art img,
+    .prize-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .case-img img.loaded,
+    .detail-icon img.loaded,
+    .slot-emoji img.loaded,
+    .drop-art img.loaded,
+    .prize-art img.loaded {
+      opacity: 1;
+    }
+
+    .case-badge-art {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 18px rgba(255, 42, 133, 0.55));
+    }
+
+    .case-sparkle {
+      position: absolute;
+      top: -6px;
+      right: -12px;
+      font-size: 18px;
+    }
+
+    .case-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      background: rgba(11, 5, 20, 0.96);
+      border-top: 1px solid rgba(255, 110, 180, 0.25);
+    }
+
+    .case-name {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .case-cost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2a85 0%, #9333ea 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.5);
+    }
+
+    .case-detail {
+      display: none;
+    }
+
+    .case-detail.active {
+      display: block;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 110, 180, 0.35);
+      background: rgba(28, 9, 46, 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .roulette-panel {
+      border-radius: 26px;
+      padding: 18px 14px 16px;
+      box-shadow: 0 16px 38px rgba(7, 4, 13, 0.72), 0 0 30px rgba(255, 42, 133, 0.32), 0 0 30px rgba(147, 51, 234, 0.32);
+      margin-bottom: 16px;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 42, 133, 0.5), transparent 60%),
+        radial-gradient(circle at 75% 80%, rgba(147, 51, 234, 0.48), transparent 60%),
+        #160726;
+      border: 1.5px solid rgba(255, 130, 195, 0.45);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.45);
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #ff5ca8, #f0abfc, #00f5a0, #ff5ca8);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 5s linear infinite;
+    }
+
+    .detail-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .strip-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 42, 133, 0.22) 0%, rgba(126, 34, 206, 0.2) 42%, rgba(7, 4, 13, 0.9) 78%);
+      border: 1.5px solid rgba(255, 120, 185, 0.35);
+      box-shadow: inset 0 0 26px rgba(255, 42, 133, 0.25);
+      padding: 22px 0;
+      margin-bottom: 16px;
+    }
+
+    .strip-box::before,
+    .strip-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .strip-box::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(10, 4, 19, 0.96) 0%, rgba(10, 4, 19, 0) 100%);
+    }
+
+    .strip-box::after {
+      right: 0;
+      background: linear-gradient(270deg, rgba(10, 4, 19, 0.96) 0%, rgba(10, 4, 19, 0) 100%);
+    }
+
+    .center-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #ff2a85, #e879f9, #ff2a85);
+      opacity: 0.75;
+      z-index: 2;
+      pointer-events: none;
+      box-shadow: 0 0 14px #ff2a85;
+    }
+
+    .pointer-top,
+    .pointer-bottom {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      transition: transform 0.18s ease;
+    }
+
+    .pointer-top {
+      top: 4px;
+      border-top: 9px solid #ff5ca8;
+      filter: drop-shadow(0 0 8px #ff2a85);
+    }
+
+    .pointer-bottom {
+      bottom: 4px;
+      border-bottom: 9px solid #d946ef;
+      filter: drop-shadow(0 0 8px #a855f7);
+    }
+
+    .strip-box.spinning .pointer-top {
+      transform: translateX(-50%) translateY(2px);
+    }
+
+    .strip-box.spinning .pointer-bottom {
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .strip-track {
+      display: flex;
+      gap: 8px;
+      padding-left: 0;
+      will-change: transform;
+    }
+
+    .strip-slot {
+      flex: 0 0 88px;
+      height: 96px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(255, 42, 133, 0.14), rgba(126, 34, 206, 0.16), rgba(12, 5, 22, 0.72));
+      border: 1px solid rgba(255, 130, 195, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px;
+      text-align: center;
+      transform: scale(0.95);
+      opacity: 0.85;
+      transition: border-color 0.14s ease, box-shadow 0.22s ease, background 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+
+    .strip-slot.passing {
+      transform: scale(1.04);
+      opacity: 1;
+      border-color: #ff5ca8;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.55);
+      background: linear-gradient(165deg, rgba(255, 42, 133, 0.32), rgba(147, 51, 234, 0.32));
+    }
+
+    .strip-slot.highlighted {
+      transform: scale(1.08);
+      opacity: 1;
+      border: 2px solid #ff7eb3;
+      box-shadow: 0 0 26px rgba(255, 42, 133, 0.85), 0 0 38px rgba(168, 85, 247, 0.65);
+      background: linear-gradient(145deg, rgba(255, 42, 133, 0.42), rgba(147, 51, 234, 0.42));
+    }
+
+    .slot-emoji {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .slot-emoji img {
+      border-radius: 10px;
+    }
+
+    .slot-name {
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spin-cta {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff2a85, #d946ef, #7e22ce, #ff2a85);
+      background-size: 240% 240%;
+      animation: rainbowFlow 4s linear infinite, pulseGlow 3s ease-in-out infinite;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(7, 4, 13, 0.5);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .spin-cta:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .spin-cta:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      animation: none;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .mult-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mult-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 120, 185, 0.3);
+      background: rgba(255, 42, 133, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .mult-btn.active {
+      background: linear-gradient(135deg, #ff2a85, #9333ea);
+      border-color: #ffb3d6;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.7);
+    }
+
+    .mult-btn:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+
+    .util-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .util-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 120, 185, 0.3);
+      background: rgba(255, 42, 133, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .util-btn.active {
+      background: rgba(217, 70, 239, 0.32);
+      border-color: #ff5ca8;
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.55);
+    }
+
+    .util-btn:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+
+    .result-line {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ok);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-line.err {
+      color: var(--err);
+    }
+
+    .drops-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .drop-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 12px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 142px;
+      border: 1.5px solid rgba(255, 120, 185, 0.34);
+      overflow: hidden;
+    }
+
+    .drop-card::after {
+      content: "NFT";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(255, 42, 133, 0.28);
+      color: #ffd1e8;
+    }
+
+    .drop-card.tier-high {
+      background: linear-gradient(155deg, rgba(255, 42, 133, 0.48) 0%, rgba(147, 51, 234, 0.52) 58%, rgba(12, 5, 22, 0.9) 100%);
+      box-shadow: 0 0 20px rgba(255, 42, 133, 0.38);
+    }
+
+    .drop-card.tier-mid {
+      background: linear-gradient(155deg, rgba(192, 38, 211, 0.4) 0%, rgba(88, 28, 135, 0.48) 65%, rgba(12, 5, 22, 0.9) 100%);
+      box-shadow: 0 0 16px rgba(192, 38, 211, 0.28);
+    }
+
+    .drop-card.tier-low {
+      background: linear-gradient(155deg, rgba(126, 34, 206, 0.32) 0%, rgba(35, 11, 58, 0.65) 65%, rgba(10, 4, 18, 0.92) 100%);
+    }
+
+    .drop-art {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(7, 4, 13, 0.55));
+    }
+
+    .drop-meta {
+      text-align: left;
+    }
+
+    .drop-title {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drop-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffe600;
+      margin-top: 3px;
+    }
+
+    .card {
+      padding: 15px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 26px rgba(7, 4, 13, 0.55);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 120, 185, 0.18);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(18, 6, 30, 0.94) 0%, rgba(7, 4, 13, 0.98) 100%);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 110, 180, 0.32);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff2a85 0%, #9333ea 100%);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.55);
+    }
+
+    .prize-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 4, 13, 0);
+      backdrop-filter: blur(0px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.34s ease, backdrop-filter 0.34s ease;
+    }
+
+    .prize-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+      background: rgba(7, 4, 13, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .prize-sheet {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px 28px 0 0;
+      padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 22% 10%, rgba(255, 42, 133, 0.48), transparent 52%),
+        radial-gradient(circle at 80% 18%, rgba(147, 51, 234, 0.45), transparent 52%),
+        linear-gradient(180deg, #2b0947 0%, #090412 100%);
+      border-top: 2px solid #ff5ca8;
+      box-shadow: 0 -16px 48px rgba(7, 4, 13, 0.85), 0 -4px 30px rgba(255, 42, 133, 0.45);
+      transform: translateY(100%) scale(0.985);
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .prize-backdrop.open .prize-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .prize-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .prize-heading {
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff5ca8, #f0abfc, #00f5a0, #ff5ca8);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 4s linear infinite;
+    }
+
+    .prize-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 120, 185, 0.35);
+      background: rgba(255, 42, 133, 0.2);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .prize-center {
+      text-align: center;
+      padding: 6px 0 12px;
+    }
+
+    .prize-art {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 16px;
+      border-radius: 28px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 74px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255, 42, 133, 0.45), rgba(147, 51, 234, 0.4), rgba(9, 4, 18, 0.88));
+      border: 2px solid rgba(255, 130, 195, 0.5);
+      box-shadow: 0 0 32px rgba(255, 42, 133, 0.6), 0 0 44px rgba(147, 51, 234, 0.5);
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+      transition: opacity 0.36s ease 0.08s, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+    }
+
+    .prize-backdrop.open .prize-art {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .prize-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.32s ease 0.14s, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+    }
+
+    .prize-backdrop.open .prize-name {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .prize-stars {
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2a85, #9333ea);
+      box-shadow: 0 0 22px rgba(255, 42, 133, 0.65);
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      transition: opacity 0.35s ease 0.2s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .prize-backdrop.open .prize-stars {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .gift-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="rainbow-bg"></div>
+
+  <div class="nft-ambient-layer" aria-hidden="true">
+    <div class="nft-floater" style="top: 11%; left: 4%; --rot: -12deg; --dur: 6.4s;">🐸</div>
+    <div class="nft-floater" style="top: 16%; right: 5%; --rot: 10deg; --dur: 5.8s;">🚬</div>
+    <div class="nft-floater" style="top: 38%; left: 2%; --rot: 8deg; --dur: 7.1s;">🧦</div>
+    <div class="nft-floater" style="top: 44%; right: 3%; --rot: -9deg; --dur: 6.2s;">🐶</div>
+    <div class="nft-floater" style="top: 66%; left: 5%; --rot: -14deg; --dur: 6.8s;">🚀</div>
+    <div class="nft-floater" style="top: 72%; right: 6%; --rot: 12deg; --dur: 5.5s;">💎</div>
+    <div class="nft-floater" style="top: 84%; left: 42%; --rot: 6deg; --dur: 7.4s;">🎁</div>
+  </div>
+
+  <div class="topbar-wrap">
+    <header class="topbar rainbow-border">
+      <div class="brand-wrap">
+        <div class="brand">LUCKY GIFT</div>
+        <span class="nft-tag">NFT</span>
+      </div>
+      <div class="topbar-right">
+        <div class="balance-pill" id="balance-pill">⭐ <span class="star-num-anim" id="balance">500</span></div>
+        <button class="avatar-btn" id="header-avatar-btn" onclick="openProfileFromHeader()" aria-label="Профиль"></button>
+      </div>
+    </header>
+  </div>
+
+  <div class="app">
+    <div class="live-ticker" id="live-ticker"></div>
+
+    <section id="tab-cases" class="tab-panel active">
+      <div id="cases-lobby">
+        <div class="sec-title">
+          <span>Топ NFT-подарки</span>
+          <span class="sec-pill">TON / STARS</span>
+        </div>
+        <div class="nft-showcase-row" id="nft-showcase-row"></div>
+
+        <div class="sec-title">
+          <span>Выберите кейс</span>
+          <span class="sec-pill">100% NFT DROP</span>
+        </div>
+        <div class="cases-grid" id="cases-grid"></div>
+      </div>
+
+      <div id="case-detail" class="case-detail">
+        <button class="back-btn" id="back-btn" onclick="backToCases()">← Все кейсы</button>
+
+        <div class="roulette-panel rainbow-border">
+          <div class="detail-header">
+            <div class="detail-icon" id="detail-icon"></div>
+            <div>
+              <div class="detail-title" id="detail-title">БОМЖ</div>
+              <div class="detail-sub" id="detail-sub">Базовая цена прокрута: 10 ⭐</div>
+            </div>
+          </div>
+
+          <div class="strip-box" id="strip-box">
+            <div class="center-beam"></div>
+            <div class="pointer-top"></div>
+            <div class="strip-track" id="strip-track"></div>
+            <div class="pointer-bottom"></div>
+          </div>
+
+          <button class="spin-cta" id="spin-cta" onclick="spinCase()">Открыть за 10 ⭐</button>
+
+          <div class="controls-bar">
+            <div class="mult-group" id="mult-group">
+              <button type="button" class="mult-btn active" data-mult="1" onclick="setMultiplier(1)">x1</button>
+              <button type="button" class="mult-btn" data-mult="2" onclick="setMultiplier(2)">x2</button>
+              <button type="button" class="mult-btn" data-mult="3" onclick="setMultiplier(3)">x3</button>
+              <button type="button" class="mult-btn" data-mult="4" onclick="setMultiplier(4)">x4</button>
+              <button type="button" class="mult-btn" data-mult="5" onclick="setMultiplier(5)">x5</button>
+            </div>
+            <div class="util-group">
+              <button type="button" class="util-btn" id="turbo-btn" onclick="toggleTurbo()" title="Турбо-режим">⚡</button>
+              <button type="button" class="util-btn" id="fair-btn" onclick="showFairInfo()" title="Проверка честности">🛡️</button>
+              <button type="button" class="util-btn active" id="sound-btn" onclick="toggleSound()" title="Звук">🔊</button>
+            </div>
+          </div>
+
+          <div class="result-line" id="result-line"></div>
+        </div>
+
+        <div class="sec-title">
+          <span>Что может выпасть</span>
+          <span class="sec-pill">NFT COLLECTION</span>
+        </div>
+        <div class="drops-list" id="drops-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-panel">
+      <div class="sec-title"><span>Профиль</span><span class="sec-pill">VIP NFT</span></div>
+      <div class="card rainbow-border">
+        <div class="row"><span class="muted">Игрок</span><span id="p-name">Гость</span></div>
+        <div class="row"><span class="muted">ID</span><span id="p-id">guest</span></div>
+        <div class="row"><span class="muted">Баланс</span><span>⭐ <span class="star-num-anim" id="p-balance">500</span></span></div>
+        <div class="row"><span class="muted">Прокрутов</span><span id="p-spins">0</span></div>
+      </div>
+    </section>
+
+    <section id="tab-bonuses" class="tab-panel">
+      <div class="sec-title"><span>Бонусы</span><span class="sec-pill">FREE STARS</span></div>
+      <div class="card rainbow-border">
+        <div style="font-size:16px;font-weight:900;margin-bottom:6px;">Бонус +250 ⭐</div>
+        <div class="muted" style="font-size:13px;margin-bottom:14px;">Пополните баланс звёздами для открытия NFT-кейсов.</div>
+        <button class="spin-cta" id="bonus-btn" onclick="claimBonus()">Забрать +250 ⭐</button>
+        <div class="result-line" id="bonus-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="prize-backdrop" id="prize-backdrop" onclick="handleBackdropClick(event)">
+    <div class="prize-sheet" role="dialog" aria-modal="true" aria-labelledby="prize-heading">
+      <div class="prize-top">
+        <div class="prize-heading" id="prize-heading">Ваш NFT-приз:</div>
+        <button class="prize-close-x" onclick="closePrizeModal()" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="prize-center">
+        <div class="prize-art" id="prize-art"></div>
+        <div class="prize-name" id="prize-name">Gift</div>
+        <div class="prize-stars" id="prize-stars">+<span id="prize-stars-num">0</span> ⭐</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)">🎁 Кейсы</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">💎 Профиль</button>
+    <button class="nav-btn" data-tab="bonuses" onclick="switchTab('bonuses', this)">✨ Бонусы</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#160626');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#07040d');
+      } catch (_) {}
+    }
+
+    const RICHI_CASE_IMAGE = 'IMG_2725.png';
+    const ASSET_FILES = ['IMG_2724.png', RICHI_CASE_IMAGE, 'IMG_2711.png', 'IMG_2716.png'];
+    const preloadedImages = [];
+    const loadedAssetSet = new Set();
+
+    function preloadAssets() {
+      ASSET_FILES.forEach(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => loadedAssetSet.add(src);
+        img.src = src;
+        preloadedImages.push(img);
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderImgTag(src, alt, fallbackHtml) {
+      const cls = loadedAssetSet.has(src) ? ' class="loaded"' : '';
+      const encodedFallback = encodeURIComponent(fallbackHtml);
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${cls} decoding="async" onload="loadedAssetSet.add('${escapeAttr(src)}');this.classList.add('loaded')" onerror="this.outerHTML=decodeURIComponent('${encodedFallback}')" />`;
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const userId = tgUser?.id ? String(tgUser.id) : 'guest';
+    const displayName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Игрок'
+      : 'Гость';
+    const avatarUrl = tgUser?.photo_url || '';
+
+    function renderHeaderAvatar() {
+      const btn = document.getElementById('header-avatar-btn');
+      if (!btn) return;
+      const fallbackLetter = (displayName || 'Г').trim().charAt(0).toUpperCase() || 'Г';
+      if (avatarUrl) {
+        btn.innerHTML = `<img src="${escapeAttr(avatarUrl)}" alt="${escapeAttr(displayName)}" decoding="async" onerror="this.outerHTML='<span>${escapeAttr(fallbackLetter)}</span>'" />`;
+      } else {
+        btn.innerHTML = `<span>${escapeAttr(fallbackLetter)}</span>`;
+      }
+    }
+
+    function openProfileFromHeader() {
+      if (isSpinning) return;
+      const profileNavBtn = document.querySelector('.nav-btn[data-tab="profile"]');
+      switchTab('profile', profileNavBtn);
+    }
+
+    const CASES = [
+      { id: 'bomzh', name: 'БОМЖ', cost: 10 },
+      { id: 'richi', name: 'РИЧИ', cost: 33 }
+    ];
+
+    const BOMZH_REWARDS = [
+      { id: 'fresh_socks', name: 'Fresh Socks', emoji: '🧦', stars: 930, tier: 'tier-high' },
+      { id: 'snoop_dogg', name: 'Snoop Dogg', emoji: '🐶', stars: 750, tier: 'tier-high' },
+      { id: 'rocket', name: 'Rocket', emoji: '🚀', stars: 50, tier: 'tier-high' },
+      { id: 'rose', name: 'Rose', emoji: '🌹', stars: 25, tier: 'tier-mid' },
+      { id: 'teddy_bear', name: 'Teddy Bear', emoji: '🧸', stars: 15, tier: 'tier-low' },
+      { id: 'star_1', name: '1 Star', emoji: '⭐', stars: 1, tier: 'tier-low' }
+    ];
+
+    const RICHI_REWARDS = [
+      { id: 'pepe', name: 'Pepe', emoji: '🐸', stars: 480000, tier: 'tier-high' },
+      { id: 'snoop_cigar', name: 'Snoop Cigar', emoji: '🚬', stars: 1121, tier: 'tier-high' },
+      { id: 'instant_ramen', name: 'Instant Ramen', emoji: '🍜', stars: 393, tier: 'tier-mid' },
+      { id: 'ice_cream', name: 'Ice Cream', emoji: '🍨', stars: 393, tier: 'tier-mid' },
+      { id: 'rocket', name: 'Rocket', emoji: '🚀', stars: 50, tier: 'tier-mid' },
+      { id: 'rose', name: 'Rose', emoji: '🌹', stars: 25, tier: 'tier-low' },
+      { id: 'teddy_bear', name: 'Teddy Bear', emoji: '🧸', stars: 15, tier: 'tier-low' },
+      { id: 'star_3', name: '3 Stars', emoji: '⭐', stars: 3, tier: 'tier-low' },
+      { id: 'star_1', name: '1 Star', emoji: '⭐', stars: 1, tier: 'tier-low' }
+    ];
+
+    const CASE_REWARDS = {
+      bomzh: BOMZH_REWARDS,
+      richi: RICHI_REWARDS
+    };
+
+    function getRewardsForCase(caseId) {
+      return CASE_REWARDS[caseId] || BOMZH_REWARDS;
+    }
+
+    const RICHI_SVG_FALLBACK = '<svg class="gift-svg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="richBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2a85"/><stop offset="55%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#07040d"/></linearGradient><linearGradient id="richGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff85c0"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><polygon points="60,14 64,23 73,27 64,31 60,40 56,31 47,27 56,23" fill="#ff85c0"/><path d="M36,36 C36,24 54,24 60,36 C66,24 84,24 84,36 C84,43 72,44 60,40 C48,44 36,43 36,36 Z" fill="url(#richGold)"/><rect x="24" y="42" width="72" height="16" rx="6" fill="url(#richGold)"/><rect x="28" y="58" width="64" height="44" rx="8" fill="url(#richBox)" stroke="#ff85c0" stroke-width="2.5"/><rect x="54" y="42" width="12" height="60" fill="url(#richGold)"/></svg>';
+
+    function renderCaseArt(caseItem) {
+      if (caseItem.id === 'bomzh') {
+        return renderImgTag('IMG_2724.png', 'БОМЖ', '<span class="case-badge-art">🎁<span class="case-sparkle">✦</span></span>');
+      }
+      if (caseItem.id === 'richi') {
+        return renderImgTag(RICHI_CASE_IMAGE, 'РИЧИ', RICHI_SVG_FALLBACK);
+      }
+      return '<span class="case-badge-art">🎁<span class="case-sparkle">✦</span></span>';
+    }
+
+    function renderRewardArt(item) {
+      if (item.id === 'snoop_dogg') {
+        return renderImgTag('IMG_2711.png', 'Snoop Dogg', '<span>🐶</span>');
+      }
+      if (item.id === 'fresh_socks') {
+        return renderImgTag('IMG_2716.png', 'Fresh Socks', '<span>🧦</span>');
+      }
+      return `<span>${item.emoji}</span>`;
+    }
+
+    const LIVE_DROPS_SAMPLE = [
+      { id: 'pepe', name: 'Pepe', emoji: '🐸', stars: 480000, user: '@ton_king' },
+      { id: 'snoop_cigar', name: 'Snoop Cigar', emoji: '🚬', stars: 1121, user: '@alex_ton' },
+      { id: 'fresh_socks', name: 'Fresh Socks', emoji: '🧦', stars: 930, user: '@vlad_nft' },
+      { id: 'snoop_dogg', name: 'Snoop Dogg', emoji: '🐶', stars: 750, user: '@mira_77' },
+      { id: 'instant_ramen', name: 'Instant Ramen', emoji: '🍜', stars: 393, user: '@kira_x' }
+    ];
+
+    function renderLiveTicker() {
+      const box = document.getElementById('live-ticker');
+      if (!box) return;
+      const chips = LIVE_DROPS_SAMPLE.map(d => `
+        <div class="live-chip">
+          <div class="live-chip-icon">${renderRewardArt(d)}</div>
+          <span>${d.user}</span>
+          <span class="live-chip-stars">+${d.stars}★</span>
+        </div>
+      `).join('');
+      box.innerHTML = `<div class="live-badge"><span class="live-dot"></span>LIVE</div>${chips}`;
+    }
+
+    function renderNftShowcase() {
+      const box = document.getElementById('nft-showcase-row');
+      if (!box) return;
+      const featured = [
+        { id: 'pepe', name: 'Pepe', emoji: '🐸', stars: 480000 },
+        { id: 'snoop_cigar', name: 'Snoop Cigar', emoji: '🚬', stars: 1121 },
+        { id: 'fresh_socks', name: 'Fresh Socks', emoji: '🧦', stars: 930 },
+        { id: 'snoop_dogg', name: 'Snoop Dogg', emoji: '🐶', stars: 750 }
+      ];
+      box.innerHTML = featured.map(item => `
+        <div class="nft-mini-card">
+          <div class="nft-mini-art">${renderRewardArt(item)}</div>
+          <div class="nft-mini-name">${item.name}</div>
+          <div class="nft-mini-price">★ ${item.stars}</div>
+        </div>
+      `).join('');
+    }
+
+    function prependLiveDrop(item, starsAmount) {
+      const box = document.getElementById('live-ticker');
+      if (!box) return;
+      const shortUser = tgUser?.username ? `@${tgUser.username}` : displayName;
+      const chip = document.createElement('div');
+      chip.className = 'live-chip';
+      chip.style.borderColor = '#ff5ca8';
+      chip.innerHTML = `
+        <div class="live-chip-icon">${renderRewardArt(item)}</div>
+        <span>${escapeAttr(shortUser)}</span>
+        <span class="live-chip-stars">+${starsAmount}★</span>
+      `;
+      const badge = box.querySelector('.live-badge');
+      if (badge && badge.nextSibling) {
+        box.insertBefore(chip, badge.nextSibling);
+      } else {
+        box.appendChild(chip);
+      }
+    }
+
+    const EMPTY_SLOT = { id: 'empty', name: 'ПУСТО', emoji: '💎', stars: 0 };
+
+    const SLOT_W = 88;
+    const GAP_W = 8;
+    const STEP_W = SLOT_W + GAP_W;
+    const TOTAL_SLOTS = 135;
+    const CENTER_EMPTY_IDX = 20;
+
+    let audioCtx = null;
+    let soundEnabled = true;
+    let turboEnabled = false;
+    let multiplier = 1;
+    let activeCase = null;
+    let isSpinning = false;
+    let currentBalance = 500;
+    let displayedBalance = null;
+    let currentSpins = 0;
+    let balanceRafId = null;
+    let deltaTimeoutId = null;
+    let prizeCountRafId = null;
+    let activePassingSlot = null;
+
+    function getCurrentSpinCost() {
+      const base = Number(activeCase?.cost || 10);
+      return base * multiplier;
+    }
+
+    function updateSpinCostUi() {
+      if (!activeCase) return;
+      const cost = getCurrentSpinCost();
+      document.getElementById('detail-sub').textContent = `Ставка: ${cost} ⭐ (множитель x${multiplier})`;
+      document.getElementById('spin-cta').textContent = `Открыть за ${cost} ⭐`;
+    }
+
+    function setMultiplier(m) {
+      if (isSpinning) return;
+      multiplier = Number(m) || 1;
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mult) === multiplier);
+      });
+      updateSpinCostUi();
+      playTick(760);
+    }
+
+    function toggleTurbo() {
+      turboEnabled = !turboEnabled;
+      document.getElementById('turbo-btn')?.classList.toggle('active', turboEnabled);
+      setResult(turboEnabled ? 'Турбо-режим включён ⚡' : 'Обычная скорость прокрута');
+    }
+
+    function showFairInfo() {
+      setResult('Честный NFT-генератор: результат сверяется с сервером 🛡️');
+    }
+
+    function animateBalanceNumbers(fromVal, toVal, duration = 520) {
+      if (balanceRafId) cancelAnimationFrame(balanceRafId);
+      const start = performance.now();
+      const diff = toVal - fromVal;
+
+      const balEl = document.getElementById('balance');
+      const pBalEl = document.getElementById('p-balance');
+      const pillEl = document.getElementById('balance-pill');
+
+      if (diff !== 0) {
+        if (deltaTimeoutId) clearTimeout(deltaTimeoutId);
+        pillEl.classList.remove('delta-gain', 'delta-loss');
+        balEl.classList.remove('gain', 'loss');
+        pBalEl.classList.remove('gain', 'loss');
+        void pillEl.offsetWidth;
+
+        const cls = diff > 0 ? 'delta-gain' : 'delta-loss';
+        const numCls = diff > 0 ? 'gain' : 'loss';
+        pillEl.classList.add(cls);
+        balEl.classList.add(numCls);
+        pBalEl.classList.add(numCls);
+
+        deltaTimeoutId = setTimeout(() => {
+          pillEl.classList.remove('delta-gain', 'delta-loss');
+          balEl.classList.remove('gain', 'loss');
+          pBalEl.classList.remove('gain', 'loss');
+        }, 700);
+      }
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(fromVal + diff * eased);
+        displayedBalance = val;
+        balEl.textContent = val;
+        pBalEl.textContent = val;
+        if (t < 1) {
+          balanceRafId = requestAnimationFrame(tick);
+        } else {
+          displayedBalance = toVal;
+          balEl.textContent = toVal;
+          pBalEl.textContent = toVal;
+          balanceRafId = null;
+        }
+      }
+
+      balanceRafId = requestAnimationFrame(tick);
+    }
+
+    function applyBalanceDisplay(bal, spins = currentSpins, instant = false) {
+      const targetBal = Number(bal ?? 500);
+      currentBalance = targetBal;
+      currentSpins = Number(spins ?? 0);
+
+      document.getElementById('p-name').textContent = displayName;
+      document.getElementById('p-id').textContent = userId;
+      document.getElementById('p-spins').textContent = currentSpins;
+
+      if (instant || displayedBalance === null) {
+        displayedBalance = targetBal;
+        document.getElementById('balance').textContent = targetBal;
+        document.getElementById('p-balance').textContent = targetBal;
+      } else {
+        animateBalanceNumbers(displayedBalance, targetBal, 520);
+      }
+    }
+
+    function animatePrizeCounter(targetStars) {
+      if (prizeCountRafId) cancelAnimationFrame(prizeCountRafId);
+      const el = document.getElementById('prize-stars-num');
+      const endVal = Number(targetStars || 0);
+      const startVal = Math.max(0, Math.round(endVal * 0.35));
+      const startTime = performance.now();
+      const duration = 560;
+
+      el.textContent = startVal;
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(startVal + (endVal - startVal) * eased);
+        if (t < 1) {
+          prizeCountRafId = requestAnimationFrame(step);
+        } else {
+          el.textContent = endVal;
+          prizeCountRafId = null;
+        }
+      }
+      prizeCountRafId = requestAnimationFrame(step);
+    }
+
+    function openPrizeModal(item, starsAmount) {
+      document.getElementById('prize-heading').textContent = 'Ваш NFT-приз:';
+      document.getElementById('prize-art').innerHTML = renderRewardArt(item);
+      document.getElementById('prize-name').textContent = item.name;
+      const backdrop = document.getElementById('prize-backdrop');
+      backdrop.classList.add('open');
+      setTimeout(() => animatePrizeCounter(starsAmount), 140);
+    }
+
+    function closePrizeModal() {
+      if (prizeCountRafId) cancelAnimationFrame(prizeCountRafId);
+      document.getElementById('prize-backdrop').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'prize-backdrop') {
+        closePrizeModal();
+      }
+    }
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTick(pitch = 680) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.038);
+    }
+
+    function playFinishTone(hasStars) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = hasStars ? [523.25, 659.25, 783.99, 1046.5] : [360.0, 270.0];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + i * 0.065;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.07, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+        btn.classList.toggle('active', soundEnabled);
+      }
+      if (soundEnabled) ensureAudio();
+    }
+
+    function getOffsetForSlotIndex(index) {
+      const wrapWidth = document.querySelector('.strip-box')?.clientWidth || 340;
+      return index * STEP_W + SLOT_W / 2 - wrapWidth / 2;
+    }
+
+    function setTrackPosition(pos) {
+      const track = document.getElementById('strip-track');
+      track.style.transform = `translateX(${-pos}px)`;
+    }
+
+    function highlightCenterSlotAtPos(pos) {
+      const wrapWidth = document.querySelector('.strip-box')?.clientWidth || 340;
+      const centerPx = pos + wrapWidth / 2;
+      const idx = Math.max(0, Math.min(TOTAL_SLOTS - 1, Math.floor((centerPx + GAP_W / 2) / STEP_W)));
+      const nextSlot = document.querySelector(`.strip-slot[data-idx="${idx}"]`);
+      if (nextSlot !== activePassingSlot) {
+        if (activePassingSlot) activePassingSlot.classList.remove('passing');
+        if (nextSlot) nextSlot.classList.add('passing');
+        activePassingSlot = nextSlot;
+      }
+    }
+
+    function clearPassingHighlight() {
+      if (activePassingSlot) {
+        activePassingSlot.classList.remove('passing');
+        activePassingSlot = null;
+      }
+    }
+
+    function renderCaseLobby() {
+      const grid = document.getElementById('cases-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      CASES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'case-tile';
+        btn.innerHTML = `
+          <span class="case-nft-badge">NFT CASE</span>
+          <div class="case-img">${renderCaseArt(c)}</div>
+          <div class="case-footer">
+            <div class="case-name">${c.name}</div>
+            <div class="case-cost">★ ${c.cost}</div>
+          </div>
+        `;
+        btn.onclick = () => openCaseScreen(c);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderDropsCatalog(caseId) {
+      const rewards = getRewardsForCase(caseId);
+      const box = document.getElementById('drops-list');
+      box.innerHTML = rewards.map(r => `
+        <div class="drop-card ${r.tier || 'tier-low'}">
+          <div class="drop-art">${renderRewardArt(r)}</div>
+          <div class="drop-meta">
+            <div class="drop-title">${r.name}</div>
+            <div class="drop-stars">★ ${r.stars}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generateStripWithSingleCenterEmpty(caseId) {
+      const rewards = getRewardsForCase(caseId);
+      const byId = Object.fromEntries(rewards.map(r => [r.id, r]));
+
+      const stripPool = caseId === 'richi'
+        ? [
+            'pepe', 'pepe', 'pepe', 'pepe', 'pepe', 'pepe',
+            'star_1', 'star_3', 'rose', 'rocket', 'teddy_bear', 'instant_ramen', 'ice_cream'
+          ]
+        : [
+            'teddy_bear', 'teddy_bear', 'teddy_bear', 'teddy_bear', 'teddy_bear',
+            'star_1', 'star_1', 'star_1', 'star_1', 'star_1',
+            'rose',
+            'rocket',
+            'snoop_dogg'
+          ];
+
+      const rareId = caseId === 'richi' ? 'snoop_cigar' : 'fresh_socks';
+      const list = [];
+      let prevId = '';
+
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        if (i === CENTER_EMPTY_IDX) {
+          list.push(EMPTY_SLOT);
+          prevId = 'empty';
+          continue;
+        }
+        let pickId = stripPool[Math.floor(Math.random() * stripPool.length)];
+        if (pickId === prevId && Math.random() < 0.35) {
+          pickId = stripPool[(Math.floor(Math.random() * stripPool.length) + 1) % stripPool.length];
+        }
+        if (Math.abs(i - CENTER_EMPTY_IDX) > 3 && Math.random() < 0.03) {
+          pickId = rareId;
+        }
+        list.push(byId[pickId] || rewards[0]);
+        prevId = pickId;
+      }
+      return list;
+    }
+
+    function renderStripItems(items) {
+      clearPassingHighlight();
+      const track = document.getElementById('strip-track');
+      track.innerHTML = items.map((it, idx) => `
+        <div class="strip-slot" data-idx="${idx}">
+          <div class="slot-emoji">${renderRewardArt(it)}</div>
+          <div class="slot-name">${it.name}</div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToCenterEmpty(caseId = activeCase?.id) {
+      const pos = getOffsetForSlotIndex(CENTER_EMPTY_IDX);
+      renderStripItems(generateStripWithSingleCenterEmpty(caseId));
+      setTrackPosition(pos);
+      highlightCenterSlotAtPos(pos);
+    }
+
+    function openCaseScreen(c) {
+      if (isSpinning) return;
+      ensureAudio();
+      activeCase = c;
+      multiplier = 1;
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mult) === 1);
+      });
+
+      document.getElementById('cases-lobby').style.display = 'none';
+      document.getElementById('case-detail').classList.add('active');
+      document.getElementById('detail-icon').innerHTML = renderCaseArt(c);
+      document.getElementById('detail-title').textContent = c.name;
+      updateSpinCostUi();
+
+      const resEl = document.getElementById('result-line');
+      resEl.textContent = '';
+      resEl.className = 'result-line';
+
+      renderDropsCatalog(c.id);
+      requestAnimationFrame(() => jumpToCenterEmpty(c.id));
+    }
+
+    function backToCases() {
+      if (isSpinning) return;
+      activeCase = null;
+      document.getElementById('case-detail').classList.remove('active');
+      document.getElementById('cases-lobby').style.display = 'block';
+    }
+
+    function renderState(data, instant = false) {
+      applyBalanceDisplay(data.balance ?? currentBalance, data.spins ?? currentSpins, instant);
+    }
+
+    function setResult(text, isErr = false) {
+      const el = document.getElementById('result-line');
+      el.textContent = text;
+      el.className = 'result-line' + (text ? ' visible' : '') + (isErr ? ' err' : '');
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) renderState(data, true);
+      } catch (_) {}
+    }
+
+    function animateSpinTo(fromPos, toPos, durationMs, onDone) {
+      const stripBox = document.getElementById('strip-box');
+      stripBox?.classList.add('spinning');
+
+      const startTime = performance.now();
+      let lastSlotTick = Math.floor(fromPos / STEP_W);
+      const overshoot = STEP_W * 0.22;
+
+      function easeRoulette(u) {
+        if (u < 0.84) {
+          const k = u / 0.84;
+          return (1 - Math.pow(1 - k, 3.2)) * 1.045;
+        }
+        const k = (u - 0.84) / 0.16;
+        const settle = 1 - Math.pow(1 - k, 2.5);
+        return 1.045 - 0.045 * settle;
+      }
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const progress = easeRoulette(t);
+        const pos = fromPos + (toPos + overshoot - fromPos) * (progress / 1.045);
+
+        setTrackPosition(pos);
+        highlightCenterSlotAtPos(pos);
+
+        const slotTick = Math.floor(pos / STEP_W);
+        if (slotTick !== lastSlotTick) {
+          lastSlotTick = slotTick;
+          playTick(520 + (1 - t) * 260);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          setTrackPosition(toPos);
+          clearPassingHighlight();
+          stripBox?.classList.remove('spinning');
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    async function spinCase() {
+      if (isSpinning || !activeCase) return;
+      ensureAudio();
+      closePrizeModal();
+
+      const caseRewards = getRewardsForCase(activeCase.id);
+      const rewardStarsMap = Object.fromEntries(caseRewards.map(r => [r.id, r.stars]));
+
+      const spinCost = getCurrentSpinCost();
+      const activeMult = multiplier;
+
+      if (currentBalance < spinCost) {
+        setResult('Недостаточно звёзд на балансе', true);
+        playFinishTone(false);
+        return;
+      }
+
+      isSpinning = true;
+      setResult('');
+
+      const cta = document.getElementById('spin-cta');
+      const backBtn = document.getElementById('back-btn');
+      cta.disabled = true;
+      backBtn.disabled = true;
+
+      const balanceBeforeSpin = currentBalance;
+      const spinsBeforeSpin = currentSpins;
+      applyBalanceDisplay(balanceBeforeSpin - spinCost, spinsBeforeSpin + 1, false);
+
+      const startOffset = getOffsetForSlotIndex(CENTER_EMPTY_IDX);
+      const targetIndex = 95 + Math.floor(Math.random() * 28);
+      const targetOffset = getOffsetForSlotIndex(targetIndex);
+
+      const items = generateStripWithSingleCenterEmpty(activeCase.id);
+      renderStripItems(items);
+      setTrackPosition(startOffset);
+      highlightCenterSlotAtPos(startOffset);
+
+      const serverRewardsPayload = caseRewards.map(r => ({
+        ...r,
+        weight: r.id === 'pepe' ? 0.01 : (r.stars >= 1000 ? 0.5 : (r.stars >= 300 ? 4 : 25))
+      }));
+
+      const spinPromise = fetch('/api/spin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          caseId: activeCase.id,
+          bet: spinCost,
+          multiplier: activeMult,
+          caseName: activeCase.name,
+          rewards: serverRewardsPayload
+        })
+      }).then(r => r.json().then(body => ({ ok: r.ok, body })));
+
+      let serverResult = null;
+      let animFinished = false;
+      let placedPrizeId = null;
+
+      const syncPrizeIntoStrip = () => {
+        if (!serverResult?.ok || !serverResult.body?.prize) return;
+        const pid = serverResult.body.prize.id;
+        if (pid === placedPrizeId) return;
+        const byId = Object.fromEntries(caseRewards.map(r => [r.id, r]));
+        const fallbackItem = {
+          id: pid,
+          name: serverResult.body.prize.name || pid,
+          emoji: serverResult.body.prize.emoji || '🎁',
+          stars: Number(serverResult.body.prize.stars ?? 0)
+        };
+        const targetItem = byId[pid] || fallbackItem;
+        items[targetIndex] = targetItem;
+        placedPrizeId = pid;
+        const slotEl = document.querySelector(`.strip-slot[data-idx="${targetIndex}"]`);
+        if (slotEl) {
+          slotEl.querySelector('.slot-emoji').innerHTML = renderRewardArt(targetItem);
+          slotEl.querySelector('.slot-name').textContent = targetItem.name;
+        }
+      };
+
+      const finishSpin = () => {
+        if (!animFinished || !serverResult) return;
+
+        if (!serverResult.ok) {
+          applyBalanceDisplay(balanceBeforeSpin, spinsBeforeSpin, false);
+          jumpToCenterEmpty(activeCase.id);
+          setResult(serverResult.body?.error || 'Ошибка прокрута', true);
+          playFinishTone(false);
+          isSpinning = false;
+          cta.disabled = false;
+          backBtn.disabled = false;
+          return;
+        }
+
+        syncPrizeIntoStrip();
+        const landedItem = items[targetIndex];
+        const basePrizeStars = Number(
+          rewardStarsMap[landedItem.id] ?? landedItem.stars ?? 0
+        );
+        const rewardStars = typeof serverResult.body.payout === 'number'
+          ? serverResult.body.payout
+          : basePrizeStars * activeMult;
+
+        const syncedBalance =
+          typeof serverResult.body.balance === 'number'
+            ? serverResult.body.balance
+            : (balanceBeforeSpin - spinCost + rewardStars);
+
+        setTrackPosition(targetOffset);
+        const slotEl = document.querySelector(`.strip-slot[data-idx="${targetIndex}"]`);
+        if (slotEl) slotEl.classList.add('highlighted');
+
+        applyBalanceDisplay(syncedBalance, serverResult.body.spins ?? (spinsBeforeSpin + 1), false);
+        setResult(`Выпало: ${landedItem.emoji} ${landedItem.name} (+${rewardStars} ⭐)`);
+        playFinishTone(rewardStars > 0);
+        prependLiveDrop(landedItem, rewardStars);
+
+        isSpinning = false;
+        cta.disabled = false;
+        backBtn.disabled = false;
+
+        openPrizeModal(landedItem, rewardStars);
+      };
+
+      const spinDuration = turboEnabled ? 2100 : 5600;
+      animateSpinTo(startOffset, targetOffset, spinDuration, () => {
+        animFinished = true;
+        finishSpin();
+      });
+
+      try {
+        serverResult = await spinPromise;
+        syncPrizeIntoStrip();
+      } catch (_) {
+        serverResult = { ok: false, body: { error: 'Ошибка соединения с сервером' } };
+      }
+      finishSpin();
+    }
+
+    async function claimBonus() {
+      ensureAudio();
+      const btn = document.getElementById('bonus-btn');
+      const msg = document.getElementById('bonus-msg');
+      btn.disabled = true;
+      setResult('');
+
+      try {
+        const res = await fetch('/api/bonus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          renderState(data, false);
+          msg.textContent = `Начислено +${data.bonus} ⭐`;
+          msg.className = 'result-line visible';
+          playFinishTone(true);
+        } else {
+          msg.textContent = data.error || 'Ошибка';
+          msg.className = 'result-line visible err';
+        }
+      } catch (_) {
+        msg.textContent = 'Ошибка соединения';
+        msg.className = 'result-line visible err';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tab, el) {
+      if (isSpinning) return;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tab}`)?.classList.add('active');
+      el?.classList.add('active');
+      if (tab === 'cases') backToCases();
+    }
+
+    try {
+      preloadAssets();
+      renderHeaderAvatar();
+      renderLiveTicker();
+      renderNftShowcase();
+      renderCaseLobby();
+      applyBalanceDisplay(currentBalance, currentSpins, true);
+      loadState();
+    } catch (_) {}
+  </script>
+</body>
+</html>
