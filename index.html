@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Lucky Gift NFT</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-black: #050507;
+      --panel-black: #0b0a10;
+      --card-black: #0e0c14;
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.34);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.22);
+      --text: #ffffff;
+      --muted: #b8b2c7;
+      --ok: #4ade80;
+      --err: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: #050507;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(74, 222, 128, 0.06), transparent 40%),
+        #050507;
+      padding: calc(74px + env(safe-area-inset-top)) 14px 88px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rainbow-border {
+      background: var(--panel-black);
+      border: 1.5px solid rgba(168, 85, 247, 0.42);
+    }
+
+    .topbar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: calc(8px + env(safe-area-inset-top)) 14px 6px;
+      background: rgba(5, 5, 7, 0.94);
+      pointer-events: none;
+    }
+
+    .topbar {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #c084fc;
+      white-space: nowrap;
+    }
+
+    .nft-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80;
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #100d18;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.2s ease;
+    }
+
+    .balance-pill.delta-gain {
+      transform: scale(1.06);
+      border-color: rgba(74, 222, 128, 0.75);
+    }
+
+    .balance-pill.delta-loss {
+      transform: scale(0.96);
+    }
+
+    .star-num-anim {
+      display: inline-block;
+      transition: color 0.25s ease;
+    }
+
+    .star-num-anim.gain { color: var(--ok); }
+    .star-num-anim.loss { color: var(--err); }
+
+    .avatar-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid #9333ea;
+      background: #161124;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin: 10px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sec-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(147, 51, 234, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      color: #d8b4fe;
+    }
+
+    .nft-showcase-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nft-mini-card {
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      background: #0d0b13;
+      border: 1px solid rgba(147, 51, 234, 0.32);
+    }
+
+    .nft-mini-art {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 4px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .nft-mini-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nft-mini-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nft-mini-price {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #4ade80;
+      margin-top: 2px;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .case-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0d0b13;
+      border: 1.5px solid rgba(147, 51, 234, 0.42);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .case-tile:active {
+      transform: scale(0.97);
+    }
+
+    .case-nft-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(147, 51, 234, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .case-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(160deg, #150c24 0%, #07060a 100%);
+    }
+
+    .case-img img,
+    .detail-icon img,
+    .slot-emoji img,
+    .drop-art img,
+    .prize-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .case-img img.loaded,
+    .detail-icon img.loaded,
+    .slot-emoji img.loaded,
+    .drop-art img.loaded,
+    .prize-art img.loaded {
+      opacity: 1;
+    }
+
+    .case-badge-art {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      font-size: 56px;
+      line-height: 1;
+    }
+
+    .case-sparkle {
+      position: absolute;
+      top: -6px;
+      right: -12px;
+      font-size: 18px;
+      color: #4ade80;
+    }
+
+    .case-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      background: #07060b;
+      border-top: 1px solid rgba(147, 51, 234, 0.25);
+    }
+
+    .case-name {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .case-cost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7e22ce 0%, #581c87 100%);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .case-detail {
+      display: none;
+    }
+
+    .case-detail.active {
+      display: block;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(147, 51, 234, 0.38);
+      background: #0d0b14;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .back-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .roulette-panel {
+      border-radius: 24px;
+      padding: 16px 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      margin-bottom: 16px;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: #120d1d;
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #d8b4fe;
+    }
+
+    .detail-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .strip-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #07060b;
+      border: 1.5px solid rgba(147, 51, 234, 0.42);
+      padding: 20px 0;
+      margin-bottom: 16px;
+    }
+
+    .strip-box::before,
+    .strip-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .strip-box::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(7, 6, 11, 0.96) 0%, rgba(7, 6, 11, 0) 100%);
+    }
+
+    .strip-box::after {
+      right: 0;
+      background: linear-gradient(270deg, rgba(7, 6, 11, 0.96) 0%, rgba(7, 6, 11, 0) 100%);
+    }
+
+    .center-line {
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      background: rgba(74, 222, 128, 0.85);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .pointer-top,
+    .pointer-bottom {
+      position: absolute;
+      left: 50%;
+      margin-left: -8px;
+      z-index: 5;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+    }
+
+    .pointer-top {
+      top: 4px;
+      border-top: 9px solid #4ade80;
+    }
+
+    .pointer-bottom {
+      bottom: 4px;
+      border-bottom: 9px solid #a855f7;
+    }
+
+    .strip-track {
+      display: flex;
+      gap: 8px;
+      padding-left: 0;
+      will-change: transform;
+    }
+
+    .strip-slot {
+      flex: 0 0 88px;
+      height: 96px;
+      border-radius: 16px;
+      background: #0e0c16;
+      border: 1px solid rgba(147, 51, 234, 0.26);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .strip-slot.miss-slot {
+      border-color: rgba(148, 163, 184, 0.25);
+      background: #09080d;
+    }
+
+    .strip-slot.passing {
+      opacity: 1;
+      border-color: #a855f7;
+      background: #191029;
+    }
+
+    .strip-slot.highlighted {
+      opacity: 1;
+      border: 2px solid #4ade80;
+      background: #11221a;
+    }
+
+    .slot-emoji {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .slot-emoji img {
+      border-radius: 10px;
+    }
+
+    .slot-name {
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spin-cta {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7e22ce, #581c87);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+
+    .spin-cta:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .spin-cta:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .util-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .util-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 51, 234, 0.34);
+      background: #0e0c16;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .util-btn.active {
+      background: rgba(74, 222, 128, 0.15);
+      border-color: #4ade80;
+    }
+
+    .result-line {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ok);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .result-line.visible {
+      opacity: 1;
+    }
+
+    .result-line.err {
+      color: var(--err);
+    }
+
+    .drops-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .drop-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 12px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 138px;
+      border: 1px solid rgba(147, 51, 234, 0.32);
+      background: #0c0a12;
+      overflow: hidden;
+    }
+
+    .drop-card::after {
+      content: "NFT";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(147, 51, 234, 0.22);
+      color: #d8b4fe;
+    }
+
+    .drop-card.tier-high {
+      background: linear-gradient(160deg, rgba(147, 51, 234, 0.24) 0%, #0b0910 72%);
+      border-color: rgba(168, 85, 247, 0.5);
+    }
+
+    .drop-card.tier-mid {
+      background: linear-gradient(160deg, rgba(74, 222, 128, 0.1) 0%, #0b0910 72%);
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .drop-card.tier-low {
+      background: #0b0910;
+    }
+
+    .drop-art {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      line-height: 1;
+    }
+
+    .drop-meta {
+      text-align: left;
+    }
+
+    .drop-title {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drop-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #4ade80;
+      margin-top: 3px;
+    }
+
+    .card {
+      padding: 15px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(147, 51, 234, 0.18);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .ref-progress-box {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: #08070d;
+      border: 1px solid rgba(168, 85, 247, 0.32);
+    }
+
+    .ref-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .ref-progress-count {
+      color: #4ade80;
+    }
+
+    .ref-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #171226;
+      overflow: hidden;
+    }
+
+    .ref-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9333ea, #4ade80);
+      transition: width 0.25s ease;
+    }
+
+    .ref-link-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #07060b;
+      border: 1px solid rgba(147, 51, 234, 0.35);
+      font-size: 12px;
+      font-weight: 800;
+      color: #d8b4fe;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .ref-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ref-secondary-btn {
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      background: #140f22;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ref-secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ref-reward-btn {
+      margin-top: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: #060509;
+      border-top: 1px solid rgba(147, 51, 234, 0.34);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: #2e1065;
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .prize-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.85);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .prize-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .prize-sheet {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 26px 26px 0 0;
+      padding: 20px 20px calc(30px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #160c26 0%, #060509 100%);
+      border-top: 2px solid #9333ea;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .prize-backdrop.open .prize-sheet {
+      transform: translateY(0);
+    }
+
+    .prize-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .prize-heading {
+      font-size: 20px;
+      font-weight: 900;
+      color: #d8b4fe;
+    }
+
+    .prize-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 51, 234, 0.4);
+      background: #120d1d;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .prize-center {
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .prize-art {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 70px;
+      background: #0d0a14;
+      border: 2px solid rgba(74, 222, 128, 0.5);
+    }
+
+    .prize-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .prize-stars {
+      font-size: 20px;
+      font-weight: 900;
+      color: #4ade80;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #102018;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <header class="topbar rainbow-border">
+      <div class="brand-wrap">
+        <div class="brand">LUCKY GIFT</div>
+        <span class="nft-tag">NFT</span>
+      </div>
+      <div class="topbar-right">
+        <div class="balance-pill" id="balance-pill">⭐ <span class="star-num-anim" id="balance">500</span></div>
+        <button class="avatar-btn" id="header-avatar-btn" onclick="openProfileFromHeader()" aria-label="Профиль"></button>
+      </div>
+    </header>
+  </div>
+
+  <div class="app">
+    <section id="tab-cases" class="tab-panel active">
+      <div id="cases-lobby">
+        <div class="sec-title">
+          <span>Топ NFT-подарки</span>
+          <span class="sec-pill">TON / STARS</span>
+        </div>
+        <div class="nft-showcase-row" id="nft-showcase-row"></div>
+
+        <div class="sec-title">
+          <span>Выберите кейс</span>
+          <span class="sec-pill">100% NFT DROP</span>
+        </div>
+        <div class="cases-grid" id="cases-grid"></div>
+      </div>
+
+      <div id="case-detail" class="case-detail">
+        <button class="back-btn" id="back-btn" onclick="backToCases()">← Все кейсы</button>
+
+        <div class="roulette-panel rainbow-border">
+          <div class="detail-header">
+            <div class="detail-icon" id="detail-icon"></div>
+            <div>
+              <div class="detail-title" id="detail-title">БОМЖ</div>
+              <div class="detail-sub" id="detail-sub">Стоимость прокрута: 10 ⭐</div>
+            </div>
+          </div>
+
+          <div class="strip-box" id="strip-box">
+            <div class="center-line"></div>
+            <div class="pointer-top"></div>
+            <div class="strip-track" id="strip-track"></div>
+            <div class="pointer-bottom"></div>
+          </div>
+
+          <button class="spin-cta" id="spin-cta" onclick="spinCase()">Открыть за 10 ⭐</button>
+
+          <div class="controls-bar">
+            <div class="util-group">
+              <button type="button" class="util-btn" id="turbo-btn" onclick="toggleTurbo()" title="Турбо-режим">⚡</button>
+              <button type="button" class="util-btn" id="fair-btn" onclick="showFairInfo()" title="Проверка честности">🛡️</button>
+              <button type="button" class="util-btn active" id="sound-btn" onclick="toggleSound()" title="Звук">🔊</button>
+            </div>
+          </div>
+
+          <div class="result-line" id="result-line"></div>
+        </div>
+
+        <div class="sec-title">
+          <span>Что может выпасть</span>
+          <span class="sec-pill">NFT COLLECTION</span>
+        </div>
+        <div class="drops-list" id="drops-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-panel">
+      <div class="sec-title"><span>Профиль</span><span class="sec-pill">VIP NFT</span></div>
+      <div class="card rainbow-border">
+        <div class="row"><span class="muted">Игрок</span><span id="p-name">Гость</span></div>
+        <div class="row"><span class="muted">ID</span><span id="p-id">guest</span></div>
+        <div class="row"><span class="muted">Баланс</span><span>⭐ <span class="star-num-anim" id="p-balance">500</span></span></div>
+        <div class="row"><span class="muted">Прокрутов</span><span id="p-spins">0</span></div>
+        <div class="row"><span class="muted">Приглашено</span><span id="p-refs">0 / 3</span></div>
+      </div>
+    </section>
+
+    <section id="tab-bonuses" class="tab-panel">
+      <div class="sec-title"><span>Бонусы</span><span class="sec-pill">REFERRAL +50 ⭐</span></div>
+      <div class="card rainbow-border">
+        <div style="font-size:16px;font-weight:900;margin-bottom:6px;">Пригласи 3 друзей → +50 ⭐</div>
+        <div class="muted" style="font-size:13px;line-height:1.4;">
+          Отправь свою ссылку друзьям. Когда зайдут все 3 из 3, ты сможешь забрать награду +50 ⭐.
+        </div>
+
+        <div class="ref-progress-box">
+          <div class="ref-progress-top">
+            <span>Прогресс приглашений</span>
+            <span class="ref-progress-count" id="ref-progress-text">0 / 3</span>
+          </div>
+          <div class="ref-bar-track">
+            <div class="ref-bar-fill" id="ref-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size:12px;">Ваша ссылка для приглашения:</div>
+        <div class="ref-link-box" id="ref-link-box"></div>
+
+        <div class="ref-actions">
+          <button type="button" class="ref-secondary-btn" onclick="copyInviteLink()">📋 Копировать</button>
+          <button type="button" class="ref-secondary-btn" onclick="shareInviteLink()">📤 Поделиться</button>
+        </div>
+
+        <button type="button" class="spin-cta ref-reward-btn" id="ref-claim-btn" onclick="claimReferralReward()" disabled>
+          Забрать +50 ⭐ (0 / 3)
+        </button>
+
+        <div class="result-line" id="bonus-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="prize-backdrop" id="prize-backdrop" onclick="handleBackdropClick(event)">
+    <div class="prize-sheet" role="dialog" aria-modal="true" aria-labelledby="prize-heading">
+      <div class="prize-top">
+        <div class="prize-heading" id="prize-heading">Ваш NFT-приз:</div>
+        <button class="prize-close-x" onclick="closePrizeModal()" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="prize-center">
+        <div class="prize-art" id="prize-art"></div>
+        <div class="prize-name" id="prize-name">Gift</div>
+        <div class="prize-stars" id="prize-stars">+<span id="prize-stars-num">0</span> ⭐</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cases" onclick="switchTab('cases', this)">🎁 Кейсы</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">💎 Профиль</button>
+    <button class="nav-btn" data-tab="bonuses" onclick="switchTab('bonuses', this)">✨ Бонусы</button>
+  </nav>
+
+  <script>
+    const BOT_USERNAME = 'lucky_gift_ua_bot';
+    const REF_GOAL = 3;
+    const REF_REWARD_STARS = 50;
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#050507');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#050507');
+      } catch (_) {}
+    }
+
+    const CASE_IMAGES = {
+      bomzh: 'IMG_2724.png',
+      richi: 'IMG_2799.jpeg',
+      mazhor: 'IMG_2800.jpeg',
+      imperator: 'IMG_2801.jpeg'
+    };
+
+    const REWARD_IMAGES = {
+      snoop_dogg: 'IMG_2711.png',
+      fresh_socks: 'IMG_2716.png',
+      pepe: 'IMG_2809.jpeg',
+      snoop_cigar: 'IMG_2812.jpeg',
+      instant_ramen: 'IMG_2814.jpeg',
+      ice_cream: 'IMG_2816.jpeg',
+      durovs_cap: 'IMG_2823.jpeg',
+      astral_shard: 'IMG_2825.jpeg',
+      swiss_watch: 'IMG_2827.jpeg',
+      signet_ring: 'IMG_2829.jpeg',
+      loot_bag: 'IMG_2839.jpeg',
+      precious_peach: 'IMG_2841.jpeg',
+      heart_locket: 'IMG_2843.jpeg'
+    };
+
+    const ASSET_FILES = [
+      ...Object.values(CASE_IMAGES),
+      ...Object.values(REWARD_IMAGES)
+    ];
+
+    const loadedAssetSet = new Set();
+
+    function preloadAssets() {
+      ASSET_FILES.forEach(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => loadedAssetSet.add(src);
+        img.src = src;
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderImgTag(src, alt, fallbackHtml) {
+      const cls = loadedAssetSet.has(src) ? ' class="loaded"' : '';
+      const encodedFallback = encodeURIComponent(fallbackHtml);
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${cls} decoding="async" onload="loadedAssetSet.add('${escapeAttr(src)}');this.classList.add('loaded')" onerror="this.outerHTML=decodeURIComponent('${encodedFallback}')" />`;
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const userId = tgUser?.id ? String(tgUser.id) : 'guest';
+    const displayName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Игрок'
+      : 'Гость';
+    const avatarUrl = tgUser?.photo_url || '';
+
+    function getStartParam() {
+      const fromTg = tg?.initDataUnsafe?.start_param;
+      if (fromTg) return String(fromTg);
+      const params = new URLSearchParams(window.location.search);
+      return params.get('tgWebAppStartParam') || params.get('startapp') || '';
+    }
+
+    function getInviteLink() {
+      return `https://t.me/${BOT_USERNAME}?startapp=ref_${encodeURIComponent(userId)}`;
+    }
+
+    function renderInviteLink() {
+      const box = document.getElementById('ref-link-box');
+      if (box) {
+        box.textContent = getInviteLink();
+      }
+    }
+
+    function renderHeaderAvatar() {
+      const btn = document.getElementById('header-avatar-btn');
+      if (!btn) return;
+      const fallbackLetter = (displayName || 'Г').trim().charAt(0).toUpperCase() || 'Г';
+      if (avatarUrl) {
+        btn.innerHTML = `<img src="${escapeAttr(avatarUrl)}" alt="${escapeAttr(displayName)}" decoding="async" onerror="this.outerHTML='<span>${escapeAttr(fallbackLetter)}</span>'" />`;
+      } else {
+        btn.innerHTML = `<span>${escapeAttr(fallbackLetter)}</span>`;
+      }
+    }
+
+    function openProfileFromHeader() {
+      if (isSpinning) return;
+      const profileNavBtn = document.querySelector('.nav-btn[data-tab="profile"]');
+      switchTab('profile', profileNavBtn);
+    }
+
+    const CASES = [
+      { id: 'bomzh', name: 'БОМЖ', cost: 10, badge: 'STARTER' },
+      { id: 'richi', name: 'РИЧИ', cost: 33, badge: 'RARE NFT' },
+      { id: 'mazhor', name: 'МАЖОР', cost: 122, badge: 'VIP PRE-TOP' },
+      { id: 'imperator', name: 'ИМПЕРАТОР', cost: 177, badge: 'ULTRA TOP' }
+    ];
+
+    const MISS_SLOT = { id: 'mimo', name: 'МИМО', emoji: '🚫', stars: 0, tier: 'tier-low', isMiss: true };
+
+    const BOMZH_REWARDS = [
+      { id: 'snoop_dogg', name: 'Snoop Dogg', emoji: '🐶', stars: 435, tier: 'tier-high' },
+      { id: 'fresh_socks', name: 'Fresh Socks', emoji: '🧦', stars: 390, tier: 'tier-high' },
+      { id: 'rocket', name: 'Rocket', emoji: '🚀', stars: 50, tier: 'tier-mid' },
+      { id: 'rose', name: 'Rose', emoji: '🌹', stars: 25, tier: 'tier-mid' },
+      { id: 'teddy_bear', name: 'Teddy Bear', emoji: '🧸', stars: 15, tier: 'tier-low' },
+      { id: 'star_1', name: '1 Star', emoji: '⭐', stars: 1, tier: 'tier-low' },
+      MISS_SLOT
+    ];
+
+    const RICHI_REWARDS = [
+      { id: 'pepe', name: 'Pepe', emoji: '🐸', stars: 475000, tier: 'tier-high' },
+      { id: 'snoop_cigar', name: 'Snoop Cigar', emoji: '🚬', stars: 1115, tier: 'tier-high' },
+      { id: 'instant_ramen', name: 'Instant Ramen', emoji: '🍜', stars: 390, tier: 'tier-mid' },
+      { id: 'ice_cream', name: 'Ice Cream', emoji: '🍨', stars: 390, tier: 'tier-mid' },
+      { id: 'rocket', name: 'Rocket', emoji: '🚀', stars: 50, tier: 'tier-mid' },
+      { id: 'rose', name: 'Rose', emoji: '🌹', stars: 25, tier: 'tier-low' },
+      { id: 'teddy_bear', name: 'Teddy Bear', emoji: '🧸', stars: 15, tier: 'tier-low' },
+      { id: 'star_3', name: '3 Stars', emoji: '⭐', stars: 3, tier: 'tier-low' },
+      { id: 'star_1', name: '1 Star', emoji: '⭐', stars: 1, tier: 'tier-low' },
+      MISS_SLOT
+    ];
+
+    const MAZHOR_REWARDS = [
+      { id: 'durovs_cap', name: "Durov's Cap", emoji: '🧢', stars: 78120, tier: 'tier-high' },
+      { id: 'astral_shard', name: 'Astral Shard', emoji: '💎', stars: 5524, tier: 'tier-high' },
+      { id: 'swiss_watch', name: 'Swiss Watch', emoji: '⌚', stars: 4185, tier: 'tier-high' },
+      { id: 'snoop_cigar', name: 'Snoop Cigar', emoji: '🚬', stars: 1115, tier: 'tier-mid' },
+      { id: 'signet_ring', name: 'Signet Ring', emoji: '💍', stars: 100, tier: 'tier-mid' },
+      { id: 'champagne', name: 'Champagne', emoji: '🍾', stars: 50, tier: 'tier-mid' },
+      { id: 'rocket', name: 'Rocket', emoji: '🚀', stars: 50, tier: 'tier-low' },
+      { id: 'rose', name: 'Rose', emoji: '🌹', stars: 25, tier: 'tier-low' },
+      { id: 'star_10', name: '10 Stars', emoji: '⭐', stars: 10, tier: 'tier-low' },
+      MISS_SLOT
+    ];
+
+    const IMPERATOR_REWARDS = [
+      { id: 'pepe', name: 'Plush Pepe', emoji: '🐸', stars: 475000, tier: 'tier-high' },
+      { id: 'heart_locket', name: 'Heart Locket', emoji: '💖', stars: 106020, tier: 'tier-high' },
+      { id: 'durovs_cap', name: "Durov's Cap", emoji: '🧢', stars: 78120, tier: 'tier-high' },
+      { id: 'precious_peach', name: 'Precious Peach', emoji: '🍑', stars: 28458, tier: 'tier-high' },
+      { id: 'loot_bag', name: 'Loot Bag', emoji: '🎒', stars: 14500, tier: 'tier-mid' },
+      { id: 'astral_shard', name: 'Astral Shard', emoji: '💎', stars: 5524, tier: 'tier-mid' },
+      { id: 'swiss_watch', name: 'Swiss Watch', emoji: '⌚', stars: 4185, tier: 'tier-mid' },
+      { id: 'perfume_bottle', name: 'Perfume Bottle', emoji: '🧴', stars: 1032, tier: 'tier-low' },
+      { id: 'signet_ring', name: 'Signet Ring', emoji: '💍', stars: 100, tier: 'tier-low' },
+      MISS_SLOT
+    ];
+
+    const CASE_REWARDS = {
+      bomzh: BOMZH_REWARDS,
+      richi: RICHI_REWARDS,
+      mazhor: MAZHOR_REWARDS,
+      imperator: IMPERATOR_REWARDS
+    };
+
+    function getRewardsForCase(caseId) {
+      return CASE_REWARDS[caseId] || BOMZH_REWARDS;
+    }
+
+    function getGiftOnlyRewards(caseId) {
+      return getRewardsForCase(caseId).filter(r => !r.isMiss);
+    }
+
+    function renderCaseArt(caseItem) {
+      const imgFile = CASE_IMAGES[caseItem.id];
+      const fallbackEmoji = caseItem.id === 'mazhor' ? '🧢' : caseItem.id === 'imperator' ? '💖' : '🎁';
+      if (imgFile) {
+        return renderImgTag(
+          imgFile,
+          caseItem.name,
+          `<span class="case-badge-art">${fallbackEmoji}<span class="case-sparkle">✦</span></span>`
+        );
+      }
+      return `<span class="case-badge-art">${fallbackEmoji}<span class="case-sparkle">✦</span></span>`;
+    }
+
+    function renderRewardArt(item) {
+      const imgFile = REWARD_IMAGES[item.id];
+      if (imgFile) {
+        return renderImgTag(imgFile, item.name, `<span>${item.emoji}</span>`);
+      }
+      return `<span>${item.emoji}</span>`;
+    }
+
+    function renderNftShowcase() {
+      const box = document.getElementById('nft-showcase-row');
+      if (!box) return;
+      const featured = [
+        { id: 'pepe', name: 'Plush Pepe', emoji: '🐸', stars: 475000 },
+        { id: 'heart_locket', name: 'Heart Locket', emoji: '💖', stars: 106020 },
+        { id: 'durovs_cap', name: "Durov's Cap", emoji: '🧢', stars: 78120 },
+        { id: 'precious_peach', name: 'Precious Peach', emoji: '🍑', stars: 28458 }
+      ];
+      box.innerHTML = featured.map(item => `
+        <div class="nft-mini-card">
+          <div class="nft-mini-art">${renderRewardArt(item)}</div>
+          <div class="nft-mini-name">${item.name}</div>
+          <div class="nft-mini-price">★ ${item.stars}</div>
+        </div>
+      `).join('');
+    }
+
+    const SLOT_W = 88;
+    const GAP_W = 8;
+    const STEP_W = SLOT_W + GAP_W;
+    const TOTAL_SLOTS = 72;
+    const START_MISS_IDX = 12;
+
+    let audioCtx = null;
+    let soundEnabled = true;
+    let turboEnabled = false;
+    let activeCase = null;
+    let isSpinning = false;
+    let currentBalance = 500;
+    let displayedBalance = null;
+    let currentSpins = 0;
+    let currentInvitedCount = 0;
+    let referralRewardClaimed = false;
+    let currentTrackPos = 0;
+    let currentCenteredIdx = START_MISS_IDX;
+    let balanceRafId = null;
+    let deltaTimeoutId = null;
+    let prizeCountRafId = null;
+    let activePassingSlot = null;
+
+    function updateReferralUi(invitedCount = currentInvitedCount, claimed = referralRewardClaimed) {
+      currentInvitedCount = Math.max(0, Number(invitedCount || 0));
+      referralRewardClaimed = Boolean(claimed);
+
+      const shownCount = Math.min(REF_GOAL, currentInvitedCount);
+      const pct = Math.min(100, Math.round((shownCount / REF_GOAL) * 100));
+
+      const progressText = document.getElementById('ref-progress-text');
+      const barFill = document.getElementById('ref-bar-fill');
+      const claimBtn = document.getElementById('ref-claim-btn');
+      const profileRefs = document.getElementById('p-refs');
+
+      if (progressText) progressText.textContent = `${shownCount} / ${REF_GOAL}`;
+      if (barFill) barFill.style.width = `${pct}%`;
+      if (profileRefs) profileRefs.textContent = `${shownCount} / ${REF_GOAL}`;
+
+      if (claimBtn) {
+        if (referralRewardClaimed) {
+          claimBtn.disabled = true;
+          claimBtn.textContent = `Награда +${REF_REWARD_STARS} ⭐ получена (3 / 3)`;
+        } else if (currentInvitedCount >= REF_GOAL) {
+          claimBtn.disabled = false;
+          claimBtn.textContent = `Забрать приз +${REF_REWARD_STARS} ⭐ (3 / 3)`;
+        } else {
+          claimBtn.disabled = true;
+          claimBtn.textContent = `Забрать +${REF_REWARD_STARS} ⭐ (${shownCount} / ${REF_GOAL})`;
+        }
+      }
+    }
+
+    function setBonusMessage(text, isErr = false) {
+      const msg = document.getElementById('bonus-msg');
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = 'result-line' + (text ? ' visible' : '') + (isErr ? ' err' : '');
+    }
+
+    async function copyInviteLink() {
+      const link = getInviteLink();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = link;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        setBonusMessage('Ссылка скопирована! Отправь её 3 друзьям.');
+      } catch (_) {
+        setBonusMessage('Выделите и скопируйте ссылку вручную', true);
+      }
+    }
+
+    function shareInviteLink() {
+      const link = getInviteLink();
+      const shareText = 'Залетай в Lucky Gift NFT и забирай подарки!';
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function getCurrentSpinCost() {
+      return Number(activeCase?.cost || 10);
+    }
+
+    function updateSpinCostUi() {
+      if (!activeCase) return;
+      const cost = getCurrentSpinCost();
+      document.getElementById('detail-sub').textContent = `Стоимость прокрута: ${cost} ⭐`;
+      document.getElementById('spin-cta').textContent = `Открыть за ${cost} ⭐`;
+    }
+
+    function toggleTurbo() {
+      turboEnabled = !turboEnabled;
+      document.getElementById('turbo-btn')?.classList.toggle('active', turboEnabled);
+      setResult(turboEnabled ? 'Турбо-режим включён ⚡' : 'Обычная скорость прокрута');
+    }
+
+    function showFairInfo() {
+      setResult('Прокрут стартует с МИМО и останавливается точно по центру приза 🛡️');
+    }
+
+    function animateBalanceNumbers(fromVal, toVal, duration = 320) {
+      if (balanceRafId) cancelAnimationFrame(balanceRafId);
+      const start = performance.now();
+      const diff = toVal - fromVal;
+
+      const balEl = document.getElementById('balance');
+      const pBalEl = document.getElementById('p-balance');
+      const pillEl = document.getElementById('balance-pill');
+
+      if (diff !== 0) {
+        if (deltaTimeoutId) clearTimeout(deltaTimeoutId);
+        pillEl.classList.remove('delta-gain', 'delta-loss');
+        balEl.classList.remove('gain', 'loss');
+        pBalEl.classList.remove('gain', 'loss');
+        void pillEl.offsetWidth;
+
+        const cls = diff > 0 ? 'delta-gain' : 'delta-loss';
+        const numCls = diff > 0 ? 'gain' : 'loss';
+        pillEl.classList.add(cls);
+        balEl.classList.add(numCls);
+        pBalEl.classList.add(numCls);
+
+        deltaTimeoutId = setTimeout(() => {
+          pillEl.classList.remove('delta-gain', 'delta-loss');
+          balEl.classList.remove('gain', 'loss');
+          pBalEl.classList.remove('gain', 'loss');
+        }, 550);
+      }
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 2.5);
+        const val = Math.round(fromVal + diff * eased);
+        displayedBalance = val;
+        balEl.textContent = val;
+        pBalEl.textContent = val;
+        if (t < 1) {
+          balanceRafId = requestAnimationFrame(tick);
+        } else {
+          displayedBalance = toVal;
+          balEl.textContent = toVal;
+          pBalEl.textContent = toVal;
+          balanceRafId = null;
+        }
+      }
+
+      balanceRafId = requestAnimationFrame(tick);
+    }
+
+    function applyBalanceDisplay(bal, spins = currentSpins, instant = false) {
+      const targetBal = Math.max(0, Number(bal ?? 500));
+      const prevBal = displayedBalance === null ? currentBalance : displayedBalance;
+      currentBalance = targetBal;
+      currentSpins = Number(spins ?? 0);
+
+      document.getElementById('p-name').textContent = displayName;
+      document.getElementById('p-id').textContent = userId;
+      document.getElementById('p-spins').textContent = currentSpins;
+
+      if (instant || displayedBalance === null) {
+        if (balanceRafId) {
+          cancelAnimationFrame(balanceRafId);
+          balanceRafId = null;
+        }
+        displayedBalance = targetBal;
+        document.getElementById('balance').textContent = targetBal;
+        document.getElementById('p-balance').textContent = targetBal;
+      } else {
+        animateBalanceNumbers(prevBal, targetBal, 320);
+      }
+    }
+
+    function animatePrizeCounter(targetStars) {
+      if (prizeCountRafId) cancelAnimationFrame(prizeCountRafId);
+      document.getElementById('prize-stars-num').textContent = Number(targetStars || 0);
+    }
+
+    function openPrizeModal(item, starsAmount) {
+      document.getElementById('prize-heading').textContent = 'Ваш NFT-приз:';
+      document.getElementById('prize-art').innerHTML = renderRewardArt(item);
+      document.getElementById('prize-name').textContent = item.name;
+      animatePrizeCounter(starsAmount);
+      document.getElementById('prize-backdrop').classList.add('open');
+    }
+
+    function closePrizeModal() {
+      if (prizeCountRafId) cancelAnimationFrame(prizeCountRafId);
+      document.getElementById('prize-backdrop').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'prize-backdrop') {
+        closePrizeModal();
+      }
+    }
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTick(pitch = 620) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.026);
+    }
+
+    function playFinishTone(hasStars) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = hasStars ? [587.33, 880.0] : [330.0, 246.94];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + i * 0.07;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+        btn.classList.toggle('active', soundEnabled);
+      }
+      if (soundEnabled) ensureAudio();
+    }
+
+    function getStripBoxCenterX() {
+      const box = document.getElementById('strip-box');
+      if (!box) return 170;
+      const rect = box.getBoundingClientRect();
+      return (rect.width || box.clientWidth || 340) / 2;
+    }
+
+    function getSlotCenterX(index) {
+      const slotEl = document.querySelector(`.strip-slot[data-idx="${index}"]`);
+      if (slotEl) {
+        return slotEl.offsetLeft + slotEl.offsetWidth / 2;
+      }
+      return index * STEP_W + SLOT_W / 2;
+    }
+
+    function getOffsetForSlotIndex(index) {
+      const boxCenterX = getStripBoxCenterX();
+      const slotCenterX = getSlotCenterX(index);
+      return slotCenterX - boxCenterX;
+    }
+
+    function getSlotIndexAtPointer(pos) {
+      const boxCenterX = getStripBoxCenterX();
+      const centerPx = pos + boxCenterX;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const slotCenter = getSlotCenterX(i);
+        const dist = Math.abs(slotCenter - centerPx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function setTrackPosition(pos) {
+      currentTrackPos = pos;
+      const track = document.getElementById('strip-track');
+      if (track) {
+        track.style.transform = `translate3d(${-pos}px, 0, 0)`;
+      }
+    }
+
+    function highlightCenterSlotAtPos(pos) {
+      const idx = getSlotIndexAtPointer(pos);
+      currentCenteredIdx = idx;
+      const nextSlot = document.querySelector(`.strip-slot[data-idx="${idx}"]`);
+      if (nextSlot !== activePassingSlot) {
+        if (activePassingSlot) activePassingSlot.classList.remove('passing');
+        if (nextSlot) nextSlot.classList.add('passing');
+        activePassingSlot = nextSlot;
+      }
+      return idx;
+    }
+
+    function clearPassingHighlight() {
+      if (activePassingSlot) {
+        activePassingSlot.classList.remove('passing');
+        activePassingSlot = null;
+      }
+    }
+
+    function renderCaseLobby() {
+      const grid = document.getElementById('cases-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      CASES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'case-tile';
+        btn.innerHTML = `
+          <span class="case-nft-badge">${c.badge || 'NFT CASE'}</span>
+          <div class="case-img">${renderCaseArt(c)}</div>
+          <div class="case-footer">
+            <div class="case-name">${c.name}</div>
+            <div class="case-cost">★ ${c.cost}</div>
+          </div>
+        `;
+        btn.onclick = () => openCaseScreen(c);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderDropsCatalog(caseId) {
+      const rewards = getRewardsForCase(caseId);
+      const box = document.getElementById('drops-list');
+      box.innerHTML = rewards.map(r => `
+        <div class="drop-card ${r.tier || 'tier-low'}">
+          <div class="drop-art">${renderRewardArt(r)}</div>
+          <div class="drop-meta">
+            <div class="drop-title">${r.name}</div>
+            <div class="drop-stars">★ ${r.stars}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generateStripStartingWithMiss(caseId, landingSlotIdx = null) {
+      const gifts = getGiftOnlyRewards(caseId);
+      const byId = Object.fromEntries(gifts.map(r => [r.id, r]));
+
+      let giftPool;
+      if (caseId === 'imperator') {
+        giftPool = [
+          'signet_ring', 'perfume_bottle', 'swiss_watch', 'astral_shard',
+          'loot_bag', 'precious_peach', 'durovs_cap', 'heart_locket', 'pepe'
+        ];
+      } else if (caseId === 'mazhor') {
+        giftPool = [
+          'star_10', 'rose', 'rocket', 'champagne', 'signet_ring',
+          'snoop_cigar', 'swiss_watch', 'astral_shard', 'durovs_cap'
+        ];
+      } else if (caseId === 'richi') {
+        giftPool = [
+          'star_1', 'star_3', 'rose', 'rocket', 'teddy_bear',
+          'instant_ramen', 'ice_cream', 'snoop_cigar', 'pepe'
+        ];
+      } else {
+        giftPool = [
+          'star_1', 'teddy_bear', 'rose', 'rocket', 'fresh_socks', 'snoop_dogg'
+        ];
+      }
+
+      const list = [];
+      let prevId = '';
+
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        if (i === START_MISS_IDX) {
+          list.push(MISS_SLOT);
+          prevId = MISS_SLOT.id;
+          continue;
+        }
+        if (landingSlotIdx !== null && i === landingSlotIdx) {
+          const giftPick = gifts[Math.floor(Math.random() * gifts.length)] || gifts[0];
+          list.push(giftPick);
+          prevId = giftPick.id;
+          continue;
+        }
+        if (i > START_MISS_IDX + 1 && i % 6 === 0 && i !== landingSlotIdx) {
+          list.push(MISS_SLOT);
+          prevId = MISS_SLOT.id;
+          continue;
+        }
+        let pickId = giftPool[Math.floor(Math.random() * giftPool.length)];
+        if (pickId === prevId && giftPool.length > 1) {
+          pickId = giftPool[(giftPool.indexOf(pickId) + 1) % giftPool.length];
+        }
+        list.push(byId[pickId] || gifts[0]);
+        prevId = pickId;
+      }
+      return list;
+    }
+
+    function renderStripItems(items) {
+      clearPassingHighlight();
+      const track = document.getElementById('strip-track');
+      track.innerHTML = items.map((it, idx) => `
+        <div class="strip-slot${it.isMiss ? ' miss-slot' : ''}" data-idx="${idx}">
+          <div class="slot-emoji">${renderRewardArt(it)}</div>
+          <div class="slot-name">${it.name}</div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToStartMiss(caseId = activeCase?.id) {
+      currentCenteredIdx = START_MISS_IDX;
+      renderStripItems(generateStripStartingWithMiss(caseId));
+      const pos = getOffsetForSlotIndex(START_MISS_IDX);
+      setTrackPosition(pos);
+      highlightCenterSlotAtPos(pos);
+    }
+
+    function openCaseScreen(c) {
+      if (isSpinning) return;
+      ensureAudio();
+      activeCase = c;
+
+      document.getElementById('cases-lobby').style.display = 'none';
+      document.getElementById('case-detail').classList.add('active');
+      document.getElementById('detail-icon').innerHTML = renderCaseArt(c);
+      document.getElementById('detail-title').textContent = c.name;
+      updateSpinCostUi();
+
+      const resEl = document.getElementById('result-line');
+      resEl.textContent = '';
+      resEl.className = 'result-line';
+
+      renderDropsCatalog(c.id);
+      requestAnimationFrame(() => jumpToStartMiss(c.id));
+    }
+
+    function backToCases() {
+      if (isSpinning) return;
+      activeCase = null;
+      document.getElementById('case-detail').classList.remove('active');
+      document.getElementById('cases-lobby').style.display = 'block';
+    }
+
+    function renderState(data, instant = false) {
+      if (!data) return;
+      applyBalanceDisplay(data.balance ?? currentBalance, data.spins ?? currentSpins, instant);
+      updateReferralUi(
+        data.invitedCount ?? currentInvitedCount,
+        data.referralRewardClaimed ?? referralRewardClaimed
+      );
+    }
+
+    function setResult(text, isErr = false) {
+      const el = document.getElementById('result-line');
+      el.textContent = text;
+      el.className = 'result-line' + (text ? ' visible' : '') + (isErr ? ' err' : '');
+    }
+
+    async function loadState() {
+      if (isSpinning) return;
+      try {
+        const startParam = getStartParam();
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, startParam })
+        });
+        const data = await res.json();
+        if (res.ok && typeof data.balance === 'number' && !isSpinning) {
+          renderState(data, true);
+        }
+      } catch (_) {}
+    }
+
+    function animateSpinTo(fromPos, targetIdx, durationMs, onDone) {
+      const startTime = performance.now();
+      let lastSlotTick = getSlotIndexAtPointer(fromPos);
+
+      function easeSmoothStop(u) {
+        return 1 - Math.pow(1 - u, 3.2);
+      }
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = easeSmoothStop(t);
+        const toPos = getOffsetForSlotIndex(targetIdx);
+        const pos = fromPos + (toPos - fromPos) * eased;
+
+        setTrackPosition(pos);
+        const centeredIdx = highlightCenterSlotAtPos(pos);
+
+        if (centeredIdx !== lastSlotTick) {
+          lastSlotTick = centeredIdx;
+          if (!turboEnabled || centeredIdx % 2 === 0) {
+            playTick(540 + (1 - t) * 220);
+          }
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          const finalPos = getOffsetForSlotIndex(targetIdx);
+          setTrackPosition(finalPos);
+          clearPassingHighlight();
+          currentCenteredIdx = targetIdx;
+          if (onDone) onDone(targetIdx);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    async function spinCase() {
+      if (isSpinning || !activeCase) return;
+      ensureAudio();
+      closePrizeModal();
+
+      const currentCaseId = activeCase.id;
+      const caseRewards = getRewardsForCase(currentCaseId);
+      const giftOnly = getGiftOnlyRewards(currentCaseId);
+      const rewardById = Object.fromEntries(giftOnly.map(r => [r.id, r]));
+      const rewardStarsMap = Object.fromEntries(caseRewards.map(r => [r.id, r.stars]));
+
+      const spinCost = getCurrentSpinCost();
+
+      if (currentBalance < spinCost) {
+        setResult('Недостаточно звёзд на балансе', true);
+        playFinishTone(false);
+        return;
+      }
+
+      isSpinning = true;
+      setResult('');
+
+      const cta = document.getElementById('spin-cta');
+      const backBtn = document.getElementById('back-btn');
+      cta.disabled = true;
+      backBtn.disabled = true;
+
+      const balanceBeforeSpin = currentBalance;
+      const spinsBeforeSpin = currentSpins;
+      const balanceAfterBet = balanceBeforeSpin - spinCost;
+      applyBalanceDisplay(balanceAfterBet, spinsBeforeSpin + 1, false);
+
+      let targetIndex = 48 + Math.floor(Math.random() * 18);
+      if (targetIndex % 6 === 0) targetIndex += 1;
+
+      const items = generateStripStartingWithMiss(currentCaseId, targetIndex);
+      renderStripItems(items);
+      document.querySelectorAll('.strip-slot.highlighted').forEach(el => el.classList.remove('highlighted'));
+
+      const startOffset = getOffsetForSlotIndex(START_MISS_IDX);
+      setTrackPosition(startOffset);
+      highlightCenterSlotAtPos(startOffset);
+
+      let serverResult = null;
+      let stoppedSlotIdx = null;
+      let placedPrizeId = null;
+
+      const syncServerGiftToTarget = () => {
+        if (!serverResult?.ok || !serverResult.body?.prize) return;
+        const p = serverResult.body.prize;
+        const pid = p.id;
+        if (!pid || pid === placedPrizeId) return;
+
+        const chosenGift = rewardById[pid] || {
+          id: pid,
+          name: p.name || pid,
+          emoji: p.emoji || '🎁',
+          stars: Number(rewardStarsMap[pid] ?? p.stars ?? 0),
+          tier: 'tier-mid'
+        };
+
+        items[targetIndex] = chosenGift;
+        placedPrizeId = pid;
+        const slotEl = document.querySelector(`.strip-slot[data-idx="${targetIndex}"]`);
+        if (slotEl) {
+          slotEl.classList.remove('miss-slot');
+          slotEl.querySelector('.slot-emoji').innerHTML = renderRewardArt(chosenGift);
+          slotEl.querySelector('.slot-name').textContent = chosenGift.name;
+        }
+      };
+
+      const spinPromise = fetch('/api/spin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          caseId: currentCaseId,
+          bet: spinCost,
+          cost: spinCost,
+          multiplier: 1,
+          caseName: activeCase.name,
+          balance: balanceBeforeSpin
+        })
+      })
+        .then(r => r.json().then(body => ({ ok: r.ok, status: r.status, body })))
+        .then(res => {
+          serverResult = res;
+          syncServerGiftToTarget();
+          return res;
+        })
+        .catch(() => ({ ok: false, status: 0, body: { offlineOrError: true } }));
+
+      const finalizeAtStoppedSlot = () => {
+        if (stoppedSlotIdx === null || !serverResult) return;
+
+        syncServerGiftToTarget();
+        const finalIdx = targetIndex;
+        const exactFinalPos = getOffsetForSlotIndex(finalIdx);
+        setTrackPosition(exactFinalPos);
+
+        const landedItem = items[finalIdx] || giftOnly[0];
+        const serverStars = Number(serverResult.body?.prize?.stars ?? serverResult.body?.rewardStars ?? NaN);
+        const rewardStars = !Number.isNaN(serverStars)
+          ? serverStars
+          : Number(rewardStarsMap[landedItem.id] ?? landedItem.stars ?? 0);
+
+        const serverBal = typeof serverResult.body?.balance === 'number' ? serverResult.body.balance : null;
+        const finalBalance = serverBal !== null ? serverBal : (balanceAfterBet + rewardStars);
+        const finalSpins = typeof serverResult.body?.spins === 'number'
+          ? serverResult.body.spins
+          : (spinsBeforeSpin + 1);
+
+        document.querySelectorAll('.strip-slot.highlighted').forEach(el => el.classList.remove('highlighted'));
+        const slotEl = document.querySelector(`.strip-slot[data-idx="${finalIdx}"]`);
+        if (slotEl) slotEl.classList.add('highlighted');
+
+        applyBalanceDisplay(finalBalance, finalSpins, false);
+        setResult(`Выпало: ${landedItem.emoji} ${landedItem.name} (+${rewardStars} ⭐)`);
+        playFinishTone(rewardStars > 0);
+
+        isSpinning = false;
+        cta.disabled = false;
+        backBtn.disabled = false;
+
+        openPrizeModal(landedItem, rewardStars);
+      };
+
+      const spinDuration = turboEnabled ? 1500 : 3200;
+      const animPromise = new Promise(resolve => {
+        animateSpinTo(startOffset, targetIndex, spinDuration, idx => {
+          stoppedSlotIdx = idx;
+          resolve(idx);
+        });
+      });
+
+      const [res] = await Promise.all([spinPromise, animPromise]);
+      serverResult = res;
+      finalizeAtStoppedSlot();
+    }
+
+    async function claimReferralReward() {
+      if (currentInvitedCount < REF_GOAL || referralRewardClaimed) return;
+      ensureAudio();
+      const btn = document.getElementById('ref-claim-btn');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/referral/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          const rewardAmt = Number(data.reward ?? REF_REWARD_STARS);
+          const nextBal = typeof data.balance === 'number' ? data.balance : (currentBalance + rewardAmt);
+          applyBalanceDisplay(nextBal, data.spins ?? currentSpins, false);
+          updateReferralUi(data.invitedCount ?? currentInvitedCount, true);
+          setBonusMessage(`Приз выдан! Начислено +${rewardAmt} ⭐ за 3/3 друзей.`);
+          playFinishTone(true);
+        } else {
+          updateReferralUi(data.invitedCount ?? currentInvitedCount, Boolean(data.claimed));
+          setBonusMessage(data.error || 'Пока зашло меньше 3 друзей', true);
+          playFinishTone(false);
+        }
+      } catch (_) {
+        setBonusMessage('Ошибка соединения с сервером', true);
+        updateReferralUi(currentInvitedCount, referralRewardClaimed);
+      }
+    }
+
+    function switchTab(tab, el) {
+      if (isSpinning) return;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tab}`)?.classList.add('active');
+      el?.classList.add('active');
+      if (tab === 'cases') backToCases();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!isSpinning && activeCase && document.getElementById('case-detail')?.classList.contains('active')) {
+        const pos = getOffsetForSlotIndex(currentCenteredIdx);
+        setTrackPosition(pos);
+      }
+    });
+
+    try {
+      preloadAssets();
+      renderHeaderAvatar();
+      renderInviteLink();
+      renderNftShowcase();
+      renderCaseLobby();
+      applyBalanceDisplay(currentBalance, currentSpins, true);
+      updateReferralUi(0, false);
+      loadState();
+    } catch (_) {}
+  </script>
+</body>
+</html>
